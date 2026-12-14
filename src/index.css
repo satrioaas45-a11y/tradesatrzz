@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #070B14;
+  --color-surface: #111827;
+  --color-line: #1E293B;
+  --color-ink: #F8FAFC;
+  --color-ink-secondary: #94A3B8;
+  --color-profit: #10B981;
+  --color-loss: #F43F5E;
+ --color-brand: #38a3a5;
+  --color-chrome: #0B101D;
+
+  /* nama warna yang dipakai komponen shadcn/ui */
+  --color-background: #070B14;
+  --color-foreground: #F8FAFC;
+  --color-card: #111827;
+  --color-card-foreground: #F8FAFC;
+  --color-primary: #d3dce3;
+ --color-primary-foreground: #0B1220;
+  --color-secondary: #172033;
+  --color-secondary-foreground: #F8FAFC;
+  --color-muted: #172033;
+  --color-muted-foreground: #94A3B8;
+  --color-accent: #172033;
+  --color-accent-foreground: #F8FAFC;
+  --color-destructive: #F43F5E;
+  --color-border: #1E293B;
+  --color-input: #334155;
+  --color-ring: #6366F1;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+
+@media print {
+  :root {
+    --color-background: #ffffff;
+    --color-foreground: #0f172a;
+    --color-card: #ffffff;
+    --color-card-foreground: #0f172a;
+    --color-secondary: #f1f5f9;
+    --color-muted-foreground: #475569;
+    --color-border: #cbd5e1;
+    --color-profit: #047857;
+    --color-loss: #be123c;
+    --color-brand: #4843ad;
+  }
+
+  aside,
+  header.sticky {
+    display: none !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+
+/* ===== Light mode ===== */
+html.light {
+  color-scheme: light;
+  --color-canvas: #F4F6FB;
+  --color-background: #F4F6FB;
+  --color-chrome: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-line: #E2E8F0;
+  --color-foreground: #0F172A;
+  --color-ink: #0F172A;
+  --color-muted-foreground: #64748B;
+  --color-secondary: #EEF2F7;
+  --color-muted: #EEF2F7;
+  --color-accent: #EEF2F7;
+  --color-profit: #059669;
+  --color-loss: #E11D48;
+  --color-brand: #0E7FA6;
+--color-primary: #0E7FA6;
+--color-primary-foreground: #FFFFFF;
+}
+
+html.light input,
+html.light select,
+html.light textarea {
+  color-scheme: light !important;
+}
+
+html.light .recharts-cartesian-grid line {
+  stroke: #E2E8F0;
+}
+html.light .recharts-tooltip-cursor {
+  fill: rgba(15, 23, 42, 0.05);
+}
+
+@theme {
+  --font-brand: 'Space Grotesk', system-ui, sans-serif;
+   --color-on-brand: #0B1220;
+}
+
+html.light {
+  --color-on-brand: #FFFFFF;
+}
