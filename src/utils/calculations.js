@@ -32,7 +32,7 @@ export function calculateStats(trades) {
     averageWin: average(wins),
     averageLoss: average(losses),
     expectancy: average(results),
-    averageR: average(trades.map((trade) => trade.rMultiple)),
+       averageR: average(trades.map((trade) => trade.rMultiple).filter(Number.isFinite)),
     maxDrawdown: calculateMaxDrawdown(trades),
   };
 }

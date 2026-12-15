@@ -1,6 +1,6 @@
 import DashboardCharts from '@/components/charts/DashboardCharts';
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+
 import DateFilter from '@/components/dashboard/DateFilter';
 import RecentTrades from '@/components/dashboard/RecentTrades';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { formatMoney, formatPercent, formatRatio } from '@/utils/formatters';
 
 export default function Dashboard() {
   const allTrades = useTradeStore((state) => state.trades);
-  const resetDemoData = useTradeStore((state) => state.resetDemoData);
+ 
   const [filter, setFilter] = useState('all');
   const [custom, setCustom] = useState({ from: '', to: '' });
 
@@ -32,9 +32,6 @@ export default function Dashboard() {
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <Button variant="outline" onClick={resetDemoData}>
-          <RotateCcw /> Reset Demo Data
-        </Button>
       </div>
 
       <DateFilter filter={filter} onFilterChange={setFilter} custom={custom} onCustomChange={setCustom} />

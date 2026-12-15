@@ -47,3 +47,50 @@ export function buildTrade(values) {
     rMultiple: Number((netPnl / risk).toFixed(2)),
   };
 }
+
+// ===== Form cepat: cukup isi hasil profit atau loss =====
+
+// Mengubah teks seperti "25.50", "-10", atau "25,5" menjadi angka. Hasil null berarti tidak valid.
+export function parsePnl(text) {
+  const clean = String(text ?? '').trim().replace(',', '.');
+  if (clean === '') return null;
+  const value = Number(clean);
+  return Number.isFinite(value) ? value : null;
+}
+
+export const quickTradeSchema = z.object({
+  symbol: z.enum(Object.keys(contractSizes)),
+  direction: z.enum(['Long', 'Short']),
+  date: z.string().min(1, 'Wajib diisi'),
+  pnl: z
+    .string()
+    .trim()
+    .min(1, 'Wajib diisi')
+    .refine((value) => parsePnl(value) !== null, 'Masukkan angka, contoh: 25.50 atau -10'),
+  strategy: z.string().min(1, 'Pilih strategi'),
+  notes: z.string(),
+});
+
+export function buildQuickTrade(values) {
+  const netPnl = Number(parsePnl(values.pnl).toFixed(2));
+  const date = new Date(values.date).toISOString();
+
+  return {
+    symbol: values.symbol,
+    direction: values.direction,
+    date,
+    exitDate: date,
+    entry: null,
+    exit: null,
+    stopLoss: null,
+    takeProfit: null,
+    quantity: null,
+    fees: 0,
+    grossPnl: netPnl,
+    netPnl,
+    rMultiple: null,
+    strategy: values.strategy,
+    tags: [],
+    notes: values.notes,
+  };
+}

@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { createMockTrades } from '@/data/mockTrades';
 import { storageService } from '@/services/storageService';
 
 const byDateDesc = (trades) => [...trades].sort((a, b) => b.date.localeCompare(a.date));
@@ -13,7 +12,7 @@ function save(trades) {
 }
 
 export const useTradeStore = create((set, get) => ({
-  trades: storageService.get('trades') ?? save(createMockTrades()),
+  trades: storageService.get('trades') ?? [],
   addTrade: (trade) =>
     set(({ trades }) => ({ trades: save([...trades, { mistakes: [], ...trade, id: formatId(highestId(trades) + 1) }]) })),
   // Mengembalikan false jika penyimpanan browser penuh (data tidak diubah)
@@ -29,5 +28,5 @@ export const useTradeStore = create((set, get) => ({
   updateTrade: (id, changes) =>
     set(({ trades }) => ({ trades: save(trades.map((item) => (item.id === id ? { ...item, ...changes } : item))) })),
   deleteTrade: (id) => set(({ trades }) => ({ trades: save(trades.filter((item) => item.id !== id)) })),
-  resetDemoData: () => set({ trades: save(createMockTrades()) }),
+  clearTrades: () => set({ trades: save([]) }),
 }));

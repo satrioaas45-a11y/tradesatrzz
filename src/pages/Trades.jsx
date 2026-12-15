@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { format } from 'date-fns';
 import { Plus } from 'lucide-react';
 import DateFilter from '@/components/dashboard/DateFilter';
 import TradeForm from '@/components/forms/TradeForm';
@@ -25,6 +26,7 @@ export default function Trades() {
   const [custom, setCustom] = useState({ from: '', to: '' });
   const [sort, setSort] = useState({ key: 'date', ascending: false });
   const [page, setPage] = useState(1);
+  const [notice, setNotice] = useState('');
   // null = tertutup, {} = tambah baru, berisi trade = edit
   const [editing, setEditing] = useState(null);
 
@@ -56,23 +58,45 @@ export default function Trades() {
   };
 
   const saveTrade = (values) => {
-    if (editing.id) updateTrade(editing.id, values);
-    else addTrade(values);
+    const dateText = values.date ? format(new Date(values.date), 'dd MMM yyyy') : '';
+    if (editing.id) {
+      updateTrade(editing.id, values);
+      setNotice(`${editing.id} diperbarui.`);
+    } else {
+      addTrade(values);
+      // Bersihkan filter supaya transaksi baru tidak tersembunyi
+      setSearch('');
+      setSymbol('all');
+      setResult('all');
+      setDateFilter('all');
+      setPage(1);
+      setNotice(`Transaksi tanggal ${dateText} tersimpan. Tabel diurutkan dari tanggal terbaru, jadi transaksi lama ada di halaman berikutnya.`);
+    }
     setEditing(null);
   };
 
   const removeTrade = (trade) => {
-    if (window.confirm(`Hapus transaksi ${trade.id}?`)) deleteTrade(trade.id);
+    if (window.confirm(`Hapus transaksi ${trade.id}?`)) {
+      deleteTrade(trade.id);
+      setNotice(`${trade.id} dihapus.`);
+    }
   };
 
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Trades</h1>
-        <Button onClick={() => setEditing({})}>
+        <Button onClick={() => { setNotice(''); setEditing({}); }}>
           <Plus /> Tambah Transaksi
         </Button>
       </div>
+
+      {notice && (
+        <p className="mb-5 flex items-start justify-between gap-3 rounded-lg border border-profit/30 bg-profit/10 px-3 py-2 text-sm text-profit">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice('')} aria-label="Tutup pesan" className="cursor-pointer">✕</button>
+        </p>
+      )}
 
       <DateFilter filter={dateFilter} onFilterChange={change(setDateFilter)} custom={custom} onCustomChange={change(setCustom)} />
 
@@ -125,7 +149,7 @@ export default function Trades() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editing?.id ? `Edit ${editing.id}` : 'Tambah Transaksi'}</DialogTitle>
-            <DialogDescription>P&L dan R-Multiple dihitung otomatis.</DialogDescription>
+            <DialogDescription>Cukup isi hasil profit atau loss. Tanggal bisa diisi kapan saja, termasuk hari-hari kemarin.</DialogDescription>
           </DialogHeader>
           {editing && (
             <TradeForm trade={editing.id ? editing : null} onSubmit={saveTrade} onCancel={() => setEditing(null)} />

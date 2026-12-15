@@ -32,8 +32,11 @@ function TradeDetailContent({ trade }) {
 
   const isLong = trade.direction === 'Long';
   const pnlColor = trade.netPnl >= 0 ? 'text-profit' : 'text-loss';
-  const reward = Math.abs(trade.takeProfit - trade.entry);
-  const risk = Math.abs(trade.entry - trade.stopLoss);
+  // Transaksi yang dicatat lewat form cepat tidak punya harga entry/exit
+  const hasPrices = trade.entry != null;
+  const hasR = Number.isFinite(trade.rMultiple);
+  const reward = hasPrices ? Math.abs(trade.takeProfit - trade.entry) : 0;
+  const risk = hasPrices ? Math.abs(trade.entry - trade.stopLoss) : 0;
   const screenshots = trade.screenshots ?? {};
 
   const toggleMistake = (name) => {
@@ -77,16 +80,20 @@ function TradeDetailContent({ trade }) {
 
       <Card>
         <CardContent className="grid grid-cols-2 gap-5 md:grid-cols-4">
-          <Info label="Entry Price">{trade.entry}</Info>
-          <Info label="Exit Price">{trade.exit}</Info>
-          <Info label="Stop Loss">{trade.stopLoss}</Info>
-          <Info label="Take Profit">{trade.takeProfit}</Info>
-          <Info label="Quantity">{trade.quantity}</Info>
+          {hasPrices && (
+            <>
+              <Info label="Entry Price">{trade.entry}</Info>
+              <Info label="Exit Price">{trade.exit}</Info>
+              <Info label="Stop Loss">{trade.stopLoss}</Info>
+              <Info label="Take Profit">{trade.takeProfit}</Info>
+              <Info label="Quantity">{trade.quantity}</Info>
+            </>
+          )}
           <Info label="Net P&L" className={pnlColor}>{formatMoney(trade.netPnl)}</Info>
-          <Info label="Risk/Reward">1 : {(reward / risk).toFixed(2)}</Info>
-          <Info label="R-Multiple" className={pnlColor}>{trade.rMultiple.toFixed(2)}R</Info>
-          <Info label="Entry Date">{formatDate(trade.date)}</Info>
-          <Info label="Exit Date">{formatDate(trade.exitDate)}</Info>
+          {hasPrices && risk > 0 && <Info label="Risk/Reward">1 : {(reward / risk).toFixed(2)}</Info>}
+          {hasR && <Info label="R-Multiple" className={pnlColor}>{trade.rMultiple.toFixed(2)}R</Info>}
+          <Info label={hasPrices ? 'Entry Date' : 'Tanggal'}>{formatDate(trade.date)}</Info>
+          {hasPrices && <Info label="Exit Date">{formatDate(trade.exitDate)}</Info>}
           <Info label="Strategy">{trade.strategy}</Info>
           <div>
             <p className="text-sm text-muted-foreground">Tags</p>

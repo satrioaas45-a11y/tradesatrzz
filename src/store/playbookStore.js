@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { mockPlaybook } from '@/data/mockPlaybook';
 import { storageService } from '@/services/storageService';
 
 const KEY = 'playbook';
@@ -15,7 +14,7 @@ function nextId(setups) {
 }
 
 export const usePlaybookStore = create((set) => ({
-  setups: storageService.get(KEY) ?? save(mockPlaybook),
+  setups: storageService.get(KEY) ?? [],
   addSetup: (setup) =>
     set(({ setups }) => ({ setups: save([...setups, { screenshots: [], ...setup, id: nextId(setups) }]) })),
   updateSetup: (id, changes) =>

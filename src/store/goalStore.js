@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { mockGoals } from '@/data/mockGoals';
 import { storageService } from '@/services/storageService';
 
 const KEY = 'goals';
@@ -15,7 +14,7 @@ function nextId(goals) {
 }
 
 export const useGoalStore = create((set) => ({
-  goals: storageService.get(KEY) ?? save(mockGoals),
+  goals: storageService.get(KEY) ?? [],
   addGoal: (goal) => set(({ goals }) => ({ goals: save([...goals, { ...goal, id: nextId(goals) }]) })),
   updateGoal: (id, changes) =>
     set(({ goals }) => ({ goals: save(goals.map((item) => (item.id === id ? { ...item, ...changes } : item))) })),

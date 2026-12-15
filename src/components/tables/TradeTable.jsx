@@ -8,11 +8,7 @@ const columns = [
   { key: 'date', label: 'Date' },
   { key: 'symbol', label: 'Symbol' },
   { key: 'direction', label: 'Direction' },
-  { key: 'entry', label: 'Entry' },
-  { key: 'exit', label: 'Exit' },
-  { key: 'quantity', label: 'Quantity' },
   { key: 'netPnl', label: 'Net P&L' },
-  { key: 'rMultiple', label: 'R-Multiple' },
   { key: 'strategy', label: 'Strategy' },
   { key: 'status', label: 'Status' },
 ];
@@ -60,11 +56,7 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
                 </Link>
               </td>
               <td className={`px-3 py-3 ${trade.direction === 'Long' ? 'text-profit' : 'text-loss'}`}>● {trade.direction}</td>
-              <td className="px-3 py-3 font-mono">{trade.entry}</td>
-              <td className="px-3 py-3 font-mono">{trade.exit}</td>
-              <td className="px-3 py-3 font-mono">{trade.quantity}</td>
               <td className={`px-3 py-3 font-mono ${trade.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>{formatMoney(trade.netPnl)}</td>
-              <td className="px-3 py-3 font-mono">{trade.rMultiple.toFixed(2)}R</td>
               <td className="px-3 py-3">{trade.strategy}</td>
               <td className="px-3 py-3">
                 <span className={`rounded-full border px-2.5 py-1 text-xs ${badge[trade.status]}`}>{trade.status}</span>

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Moon, RotateCcw, Sun, Trash2 } from 'lucide-react';
+import { Download, Moon, Sun, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTradeStore } from '@/store/tradeStore';
-import { clearAllData, storageUsage } from '@/services/backupService';
+import { clearAllData, createBackup, restoreBackup, storageUsage } from '@/services/backupService';
 
 const currencies = ['USD', 'EUR', 'GBP', 'SGD', 'JPY', 'IDR'];
 const timezones = [
@@ -40,28 +40,43 @@ export default function Settings() {
   const setCurrency = useSettingsStore((state) => state.setCurrency);
   const setTimezone = useSettingsStore((state) => state.setTimezone);
   const updatePreferences = useSettingsStore((state) => state.updatePreferences);
-  const resetDemoData = useTradeStore((state) => state.resetDemoData);
+  const clearTrades = useTradeStore((state) => state.clearTrades);
 
-  const [fees, setFees] = useState(String(preferences.defaultFees));
   const [notice, setNotice] = useState(null);
   const [usage, setUsage] = useState(storageUsage());
+  const fileInput = useRef(null);
 
-  const commitFees = () => {
-    const value = Number(fees);
-    if (fees.trim() === '' || !Number.isFinite(value) || value < 0) {
-      setFees(String(preferences.defaultFees));
-      setNotice({ type: 'error', text: 'Fees default harus angka 0 atau lebih.' });
-      return;
-    }
-    updatePreferences({ defaultFees: value });
-    setNotice({ type: 'ok', text: 'Fees default tersimpan.' });
+  const exportBackup = () => {
+    const blob = new Blob([createBackup()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tradescope-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice({ type: 'ok', text: 'Backup diunduh.' });
   };
 
-  const resetTrades = () => {
-    if (!window.confirm('Kembalikan transaksi ke data demo? Transaksi yang kamu tambahkan akan hilang.')) return;
-    resetDemoData();
+  const importBackup = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!window.confirm('Memulihkan backup akan menimpa data saat ini. Lanjutkan?')) return;
+
+    const result = restoreBackup(await file.text());
+    if (!result.ok) {
+      setNotice({ type: 'error', text: result.error });
+      return;
+    }
+    window.alert('Backup berhasil dipulihkan. Halaman akan dimuat ulang.');
+    window.location.reload();
+  };
+
+  const wipeTrades = () => {
+    if (!window.confirm('Hapus SEMUA transaksi? Ini tidak bisa dibatalkan. Sebaiknya Export backup dulu.')) return;
+    clearTrades();
     setUsage(storageUsage());
-    setNotice({ type: 'ok', text: 'Transaksi dikembalikan ke data demo.' });
+    setNotice({ type: 'ok', text: 'Semua transaksi dihapus.' });
   };
 
   const wipeAll = () => {
@@ -130,32 +145,20 @@ export default function Settings() {
         </Section>
 
         <Section title="Preferensi trading" description="Dipakai sebagai nilai awal di form Tambah Transaksi.">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-xs text-muted-foreground">
-              Symbol default
-              <select
-                className={fieldClass}
-                value={preferences.defaultSymbol}
-                onChange={(event) => updatePreferences({ defaultSymbol: event.target.value })}
-              >
-                {symbols.map((symbol) => (
-                  <option key={symbol} value={symbol}>
-                    {symbol}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="space-y-1 text-xs text-muted-foreground">
-              Fees default
-              <input
-                className={fieldClass}
-                inputMode="decimal"
-                value={fees}
-                onChange={(event) => setFees(event.target.value)}
-                onBlur={commitFees}
-              />
-            </label>
-          </div>
+          <label className="block space-y-1 text-xs text-muted-foreground">
+            Symbol default
+            <select
+              className={fieldClass}
+              value={preferences.defaultSymbol}
+              onChange={(event) => updatePreferences({ defaultSymbol: event.target.value })}
+            >
+              {symbols.map((symbol) => (
+                <option key={symbol} value={symbol}>
+                  {symbol}
+                </option>
+              ))}
+            </select>
+          </label>
         </Section>
 
         <Section
@@ -163,15 +166,23 @@ export default function Settings() {
           description={`Penyimpanan terpakai: ${(usage / 1024).toFixed(0)} KB dari sekitar 5.000 KB. Screenshot paling banyak memakai ruang.`}
         >
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={resetTrades}>
-              <RotateCcw /> Reset demo data
+            <Button variant="outline" size="sm" onClick={exportBackup}>
+              <Download /> Export backup
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
+              <Upload /> Restore backup
+            </Button>
+            <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={importBackup} />
+            <Button variant="outline" size="sm" className="text-loss" onClick={wipeTrades}>
+              <Trash2 /> Hapus semua transaksi
             </Button>
             <Button variant="outline" size="sm" className="text-loss" onClick={wipeAll}>
               <Trash2 /> Hapus semua data
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Setelah "Hapus semua data", aplikasi dimuat ulang dan transaksi demo dibuat baru.
+            "Hapus semua transaksi" hanya mengosongkan transaksi. "Hapus semua data" mengosongkan semuanya (jurnal,
+            playbook, goals, dan pengaturan juga), lalu aplikasi dimuat ulang dari nol.
           </p>
         </Section>
       </div>
