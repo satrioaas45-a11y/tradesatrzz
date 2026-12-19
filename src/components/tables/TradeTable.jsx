@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,9 @@ const badge = {
 };
 
 export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
+  const navigate = useNavigate();
+  const openTrade = (trade) => navigate(`/trades/${trade.id}`);
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full whitespace-nowrap text-left text-sm">
@@ -40,8 +43,21 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
         </thead>
         <tbody>
           {trades.map((trade) => (
-            <tr key={trade.id} className="border-t transition-colors hover:bg-secondary">
-              <td className="px-3 py-2">
+            <tr
+              key={trade.id}
+              tabIndex={0}
+              role="link"
+              aria-label={`Buka jurnal ${trade.id}`}
+              onClick={() => openTrade(trade)}
+              onKeyDown={(event) => {
+                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  openTrade(trade);
+                }
+              }}
+              className="cursor-pointer border-t transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
+            >
+              <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>
                 <Button variant="ghost" size="icon" aria-label={`Edit ${trade.id}`} onClick={() => onEdit(trade)}>
                   <Pencil />
                 </Button>
@@ -50,11 +66,7 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
                 </Button>
               </td>
               <td className="px-3 py-3 font-mono">{format(new Date(trade.date), 'dd MMM yyyy')}</td>
-              <td className="px-3 py-3 font-medium">
-                <Link to={`/trades/${trade.id}`} className="text-brand underline-offset-4 hover:underline">
-                  {trade.symbol}
-                </Link>
-              </td>
+              <td className="px-3 py-3 font-medium text-brand">{trade.symbol}</td>
               <td className={`px-3 py-3 ${trade.direction === 'Long' ? 'text-profit' : 'text-loss'}`}>● {trade.direction}</td>
               <td className={`px-3 py-3 font-mono ${trade.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>{formatMoney(trade.netPnl)}</td>
               <td className="px-3 py-3">{trade.strategy}</td>

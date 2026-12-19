@@ -35,7 +35,7 @@ export function PeriodChart({ data }) {
         <XAxis dataKey="label" {...axis} minTickGap={24} />
         <YAxis {...axis} width={55} />
         <Tooltip {...tooltip} cursor={{ fill: '#172033' }} formatter={(value) => [formatMoney(value), 'P&L']} />
-        <Bar dataKey="pnl" radius={[3, 3, 0, 0]}>
+        <Bar dataKey="pnl" radius={[3, 3, 0, 0]} maxBarSize={44}>
           {data.map((item) => (
             <Cell key={item.key} fill={sign(item.pnl)} />
           ))}
@@ -66,7 +66,7 @@ export function GroupChart({ data }) {
         <XAxis type="number" {...axis} />
         <YAxis type="category" dataKey="name" width={140} {...axis} />
         <Tooltip content={<GroupTooltip />} cursor={{ fill: '#172033' }} />
-        <Bar dataKey="pnl" radius={[0, 3, 3, 0]}>
+        <Bar dataKey="pnl" radius={[0, 3, 3, 0]} maxBarSize={28}>
           {data.map((item) => (
             <Cell key={item.name} fill={sign(item.pnl)} />
           ))}
@@ -89,7 +89,7 @@ export function DistributionChart({ data }) {
           labelFormatter={(value) => `${formatMoney(value)} sampai ${formatMoney(value + BIN_WIDTH)}`}
           formatter={(value) => [`${value} transaksi`, 'Jumlah']}
         />
-        <Bar dataKey="count" radius={[3, 3, 0, 0]}>
+       <Bar dataKey="count" radius={[3, 3, 0, 0]} maxBarSize={44}>
           {data.map((item) => (
             <Cell key={item.start} fill={sign(item.start)} />
           ))}

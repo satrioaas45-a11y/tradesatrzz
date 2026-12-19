@@ -20,7 +20,7 @@ function Field({ label, error, hint, children }) {
   );
 }
 
-export default function TradeForm({ trade, onSubmit, onCancel }) {
+export default function TradeForm({ trade, initialDate, onSubmit, onCancel }) {
   const strategies = useStrategyStore((state) => state.strategies);
   const preferences = useSettingsStore((state) => state.preferences);
   const strategyNames = strategies.map((item) => item.name);
@@ -33,7 +33,7 @@ export default function TradeForm({ trade, onSubmit, onCancel }) {
     defaultValues: {
       symbol: trade?.symbol ?? preferences.defaultSymbol,
       direction: trade?.direction ?? 'Long',
-      date: toInput(trade?.date),
+      date: toInput(trade?.date ?? initialDate),
       pnl: trade ? String(trade.netPnl) : '',
       strategy: trade?.strategy ?? strategyNames[0],
       notes: trade?.notes ?? '',

@@ -48,15 +48,15 @@ export default function DashboardCharts({ trades }) {
         <AreaChart data={daily}>
           <defs>
             <linearGradient id="equityFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366F1" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#6366F1" stopOpacity={0} />
+              <stop offset="0%" stopColor="#38A3A5" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="#38A3A5" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="#1E293B" vertical={false} />
           <XAxis dataKey="label" {...axis} minTickGap={24} />
           <YAxis {...axis} width={55} />
           <Tooltip {...tooltip} formatter={(value) => [formatMoney(value), 'Equity']} />
-          <Area type="monotone" dataKey="equity" stroke="#6366F1" strokeWidth={2} fill="url(#equityFill)" />
+          <Area type="monotone" dataKey="equity" stroke="#38A3A5" strokeWidth={2} fill="url(#equityFill)" />
         </AreaChart>
       </ChartCard>
 
@@ -66,7 +66,7 @@ export default function DashboardCharts({ trades }) {
           <XAxis dataKey="label" {...axis} minTickGap={24} />
           <YAxis {...axis} width={55} />
           <Tooltip {...tooltip} cursor={{ fill: '#172033' }} formatter={(value) => [formatMoney(value), 'P&L']} />
-          <Bar dataKey="pnl" radius={[3, 3, 0, 0]}>
+          <Bar dataKey="pnl" radius={[3, 3, 0, 0]} maxBarSize={44}>
             {daily.map((day) => (
               <Cell key={day.key} fill={day.pnl >= 0 ? PROFIT : LOSS} />
             ))}

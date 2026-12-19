@@ -1,4 +1,4 @@
-export const COLORS = { profit: '#10B981', loss: '#F43F5E', brand: '#6366F1' };
+export const COLORS = { profit: '#10B981', loss: '#F43F5E', brand: '#38A3A5' };
 
 export const axis = { stroke: '#64748B', fontSize: 12, tickLine: false, axisLine: false };
 
