@@ -11,9 +11,9 @@ import { filterTradesByDate } from '@/utils/dateHelpers';
 import { formatMoney, formatPercent, formatRatio } from '@/utils/formatters';
 
 const periodTabs = [
-  { value: 'day', label: 'Harian' },
-  { value: 'week', label: 'Mingguan' },
-  { value: 'month', label: 'Bulanan' },
+  { value: 'day', label: 'Daily' },
+  { value: 'week', label: 'Weekly' },
+  { value: 'month', label: 'Monthly' },
 ];
 
 export default function Analytics() {
@@ -64,7 +64,7 @@ export default function Analytics() {
 
       {trades.length === 0 ? (
         <Card className="mt-5">
-          <CardContent className="text-sm text-muted-foreground">Tidak ada transaksi pada periode ini.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">No trades in this period.</CardContent>
         </Card>
       ) : (
         <div className="mt-5 grid gap-5 xl:grid-cols-2">
@@ -72,23 +72,23 @@ export default function Analytics() {
             <EquityChart data={buildEquityData(trades)} />
           </ChartCard>
 
-          <ChartCard title="Performa per Periode" action={periodTabsAction} className="xl:col-span-2">
+          <ChartCard title="Performance by Period" action={periodTabsAction} className="xl:col-span-2">
             <PeriodChart data={buildPeriodData(trades, period)} />
           </ChartCard>
 
-          <ChartCard title="Performa per Symbol">
+          <ChartCard title="Performance by Symbol">
             <GroupChart data={buildGroupStats(trades, (trade) => trade.symbol)} />
           </ChartCard>
 
-          <ChartCard title="Performa per Strategy">
+          <ChartCard title="Performance by Strategy">
             <GroupChart data={buildGroupStats(trades, (trade) => trade.strategy)} />
           </ChartCard>
 
-          <ChartCard title="Performa per Sesi Trading (UTC)">
+          <ChartCard title="Performance by Trading Session (UTC)">
             <GroupChart data={buildGroupStats(trades, getSession)} />
           </ChartCard>
 
-          <ChartCard title="Distribusi Win/Loss (Net P&L per transaksi)">
+          <ChartCard title="Win/Loss Distribution (Net P&L per trade)">
             <DistributionChart data={buildDistribution(trades)} />
           </ChartCard>
         </div>

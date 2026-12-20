@@ -39,7 +39,7 @@ export default function Reports() {
 
   const summary = [
     { label: 'Total Profit/Loss', value: formatMoney(stats.netPnl), color: pnlColor(stats.netPnl) },
-    { label: 'Jumlah Transaksi', value: stats.totalTrades },
+    { label: 'Total Trades', value: stats.totalTrades },
     { label: 'Win Rate', value: formatPercent(stats.winRate) },
     { label: 'Profit Factor', value: formatRatio(stats.profitFactor) },
   ];
@@ -70,7 +70,7 @@ export default function Reports() {
 
         {type === 'custom' ? (
           <div className="flex flex-wrap gap-3">
-            {[['from', 'Dari'], ['to', 'Sampai']].map(([key, label]) => (
+            {[['from', 'From'], ['to', 'To']].map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
                 {label}
                 <input type="date" value={custom[key]} onChange={(event) => setCustom({ ...custom, [key]: event.target.value })} className={input} />
@@ -79,13 +79,13 @@ export default function Reports() {
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" aria-label="Periode sebelumnya" onClick={() => shift(-1)}>
+            <Button variant="outline" size="icon" aria-label="Previous period" onClick={() => shift(-1)}>
               <ChevronLeft />
             </Button>
-            <Button variant="outline" size="icon" aria-label="Periode berikutnya" onClick={() => shift(1)}>
+            <Button variant="outline" size="icon" aria-label="Next period" onClick={() => shift(1)}>
               <ChevronRight />
             </Button>
-            <Button variant="outline" onClick={() => setAnchor(new Date())}>Hari ini</Button>
+            <Button variant="outline" onClick={() => setAnchor(new Date())}>Today</Button>
           </div>
         )}
       </div>
@@ -107,26 +107,26 @@ export default function Reports() {
 
       {trades.length === 0 ? (
         <Card className="mt-5">
-          <CardContent className="text-sm text-muted-foreground">Tidak ada transaksi pada periode ini.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">No trades in this period.</CardContent>
         </Card>
       ) : (
         <>
           {progress.length >= 2 ? (
-            <ChartCard title="Grafik Perkembangan (kumulatif Net P&L)" className="mt-5">
+            <ChartCard title="Progress Chart (cumulative Net P&L)" className="mt-5">
               <EquityChart data={progress} />
             </ChartCard>
           ) : (
             <Card className="mt-5">
-              <CardContent className="text-sm text-muted-foreground">Grafik muncul jika ada minimal dua transaksi pada periode ini.</CardContent>
+              <CardContent className="text-sm text-muted-foreground">The chart appears once there are at least two trades in this period.</CardContent>
             </Card>
           )}
 
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <Card>
-              <CardHeader><CardTitle>Kesalahan Paling Sering</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Most Frequent Mistakes</CardTitle></CardHeader>
               <CardContent>
                 {topMistakes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Tidak ada kesalahan tercatat pada periode ini.</p>
+                  <p className="text-sm text-muted-foreground">No mistakes recorded in this period.</p>
                 ) : (
                   <ul className="space-y-3">
                     {topMistakes.map((item) => (
@@ -141,19 +141,19 @@ export default function Reports() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Strategi Terbaik</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Best Strategy</CardTitle></CardHeader>
               <CardContent>
                 <p className="text-lg font-semibold">{bestStrategy.name}</p>
                 <p className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${pnlColor(bestStrategy.pnl)}`}>{formatMoney(bestStrategy.pnl)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {bestStrategy.trades} transaksi · win rate {formatPercent(bestStrategy.winRate)}
+                  {bestStrategy.trades} {bestStrategy.trades === 1 ? 'trade' : 'trades'} · win rate {formatPercent(bestStrategy.winRate)}
                 </p>
               </CardContent>
             </Card>
           </div>
 
           <Card className="mt-5">
-            <CardHeader><CardTitle>Daftar Transaksi</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Trade List</CardTitle></CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full whitespace-nowrap text-left text-sm">
@@ -169,7 +169,7 @@ export default function Reports() {
                   <tbody>
                     {trades.map((trade) => (
                       <tr key={trade.id} className="border-t">
-                        <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'dd MMM yyyy')}</td>
+                        <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'MMM dd, yyyy')}</td>
                         <td className="py-3 pr-4 font-medium">
                           <Link to={`/trades/${trade.id}`} className="text-brand underline-offset-4 hover:underline">{trade.symbol}</Link>
                         </td>

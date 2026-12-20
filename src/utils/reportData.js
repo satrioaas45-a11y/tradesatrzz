@@ -14,12 +14,12 @@ const monday = { weekStartsOn: 1 };
 
 export function getReportRange(type, anchor, custom) {
   if (type === 'daily') {
-    return { from: startOfDay(anchor), to: endOfDay(anchor), label: format(anchor, 'EEEE, dd MMMM yyyy') };
+    return { from: startOfDay(anchor), to: endOfDay(anchor), label: format(anchor, 'EEEE, MMMM dd, yyyy') };
   }
   if (type === 'weekly') {
     const from = startOfWeek(anchor, monday);
     const to = endOfWeek(anchor, monday);
-    return { from, to, label: `${format(from, 'dd MMM')} – ${format(to, 'dd MMM yyyy')}` };
+    return { from, to, label: `${format(from, 'MMM dd')} – ${format(to, 'MMM dd, yyyy')}` };
   }
   if (type === 'monthly') {
     return { from: startOfMonth(anchor), to: endOfMonth(anchor), label: format(anchor, 'MMMM yyyy') };
@@ -29,8 +29,8 @@ export function getReportRange(type, anchor, custom) {
   const to = custom.to ? endOfDay(parseISO(custom.to)) : null;
   const label =
     from || to
-      ? `${from ? format(from, 'dd MMM yyyy') : 'Awal'} – ${to ? format(to, 'dd MMM yyyy') : 'Sekarang'}`
-      : 'Semua transaksi';
+      ? `${from ? format(from, 'MMM dd, yyyy') : 'Start'} – ${to ? format(to, 'MMM dd, yyyy') : 'Now'}`
+      : 'All trades';
   return { from, to, label };
 }
 
@@ -41,7 +41,7 @@ export function filterByRange(trades, { from, to }) {
   });
 }
 
-// Beberapa hari: ekuitas per hari. Satu hari saja: ekuitas per transaksi.
+// Multiple days: equity per day. A single day: equity per trade.
 export function buildProgressData(trades) {
   const days = buildEquityData(trades);
   if (days.length >= 2) return days;

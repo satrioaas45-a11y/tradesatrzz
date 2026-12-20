@@ -59,14 +59,14 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
         initial={false}
         animate={{ width: collapsed ? 80 : 256 }}
         transition={{ duration: 0.2 }}
-        className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r bg-chrome lg:flex"
+        className="sidebar-neon isolate sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r bg-chrome lg:flex"
       >
         <div className={`flex h-16 items-center border-b px-5 ${collapsed ? 'justify-center' : 'justify-start'}`}>
           <Logo compact={collapsed} />
         </div>
         <NavList id="desktop" compact={collapsed} />
         <div className="flex justify-center border-t p-3">
-          <Button variant="outline" size="icon" onClick={onToggle} aria-label="Ciutkan atau perluas sidebar">
+          <Button variant="outline" size="icon" onClick={onToggle} aria-label="Collapse or expand sidebar">
             {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
           </Button>
         </div>
@@ -83,7 +83,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
               onClick={onClose}
             />
             <motion.aside
-              className="relative flex h-full w-72 max-w-[85%] flex-col border-r bg-chrome"
+              className="sidebar-neon isolate relative flex h-full w-72 max-w-[85%] flex-col overflow-hidden border-r bg-chrome"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -91,7 +91,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }) {
             >
               <div className="flex h-16 items-center justify-between border-b px-5">
                 <Logo />
-                <Button variant="ghost" size="icon" onClick={onClose} aria-label="Tutup menu">
+                <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close menu">
                   <X />
                 </Button>
               </div>

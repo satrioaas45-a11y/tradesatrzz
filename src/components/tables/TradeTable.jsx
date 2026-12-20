@@ -28,7 +28,7 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
       <table className="w-full whitespace-nowrap text-left text-sm">
         <thead className="text-muted-foreground">
           <tr>
-            <th className="px-3 py-3 font-medium">Aksi</th>
+            <th className="px-3 py-3 font-medium">Actions</th>
             {columns.map(({ key, label }) => {
               const Icon = sort.key !== key ? ArrowUpDown : sort.ascending ? ArrowUp : ArrowDown;
               return (
@@ -47,7 +47,7 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
               key={trade.id}
               tabIndex={0}
               role="link"
-              aria-label={`Buka jurnal ${trade.id}`}
+              aria-label={`Open journal ${trade.id}`}
               onClick={() => openTrade(trade)}
               onKeyDown={(event) => {
                 if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
@@ -61,11 +61,11 @@ export default function TradeTable({ trades, sort, onSort, onEdit, onDelete }) {
                 <Button variant="ghost" size="icon" aria-label={`Edit ${trade.id}`} onClick={() => onEdit(trade)}>
                   <Pencil />
                 </Button>
-                <Button variant="ghost" size="icon" aria-label={`Hapus ${trade.id}`} onClick={() => onDelete(trade)}>
+                <Button variant="ghost" size="icon" aria-label={`Delete ${trade.id}`} onClick={() => onDelete(trade)}>
                   <Trash2 className="text-loss" />
                 </Button>
               </td>
-              <td className="px-3 py-3 font-mono">{format(new Date(trade.date), 'dd MMM yyyy')}</td>
+              <td className="px-3 py-3 font-mono">{format(new Date(trade.date), 'MMM dd, yyyy')}</td>
               <td className="px-3 py-3 font-medium text-brand">{trade.symbol}</td>
               <td className={`px-3 py-3 ${trade.direction === 'Long' ? 'text-profit' : 'text-loss'}`}>● {trade.direction}</td>
               <td className={`px-3 py-3 font-mono ${trade.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>{formatMoney(trade.netPnl)}</td>

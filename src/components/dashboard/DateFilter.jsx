@@ -18,7 +18,7 @@ export default function DateFilter({ filter, onFilterChange, custom, onCustomCha
       </div>
       {filter === 'custom' && (
         <div className="flex flex-wrap gap-3">
-          {[['from', 'Dari'], ['to', 'Sampai']].map(([key, label]) => (
+          {[['from', 'From'], ['to', 'To']].map(([key, label]) => (
             <label key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
               {label}
               <input

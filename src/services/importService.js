@@ -4,17 +4,17 @@ import { contractSizes } from '@/utils/tradeRules';
 export const MAX_ROWS = 2000;
 
 export const importFields = [
-  { key: 'date', label: 'Tanggal entry', required: true, aliases: ['date', 'entrydate', 'opentime', 'opendate', 'time', 'datetime', 'tanggal', 'tanggalentry'] },
-  { key: 'exitDate', label: 'Tanggal exit', aliases: ['exitdate', 'closetime', 'closedate', 'exittime', 'tanggalexit'] },
+  { key: 'date', label: 'Entry date', required: true, aliases: ['date', 'entrydate', 'opentime', 'opendate', 'time', 'datetime', 'tanggal', 'tanggalentry'] },
+  { key: 'exitDate', label: 'Exit date', aliases: ['exitdate', 'closetime', 'closedate', 'exittime', 'tanggalexit'] },
   { key: 'symbol', label: 'Symbol', required: true, aliases: ['symbol', 'instrument', 'pair', 'ticker', 'item', 'simbol'] },
-  { key: 'direction', label: 'Direction (Long/Short atau Buy/Sell)', required: true, aliases: ['direction', 'type', 'side', 'action', 'arah'] },
-  { key: 'entry', label: 'Harga entry', required: true, aliases: ['entry', 'entryprice', 'openprice', 'price', 'hargaentry'] },
-  { key: 'exit', label: 'Harga exit', required: true, aliases: ['exit', 'exitprice', 'closeprice', 'hargaexit'] },
-  { key: 'quantity', label: 'Quantity (lot / unit)', required: true, aliases: ['quantity', 'qty', 'lots', 'lot', 'volume', 'size', 'jumlah'] },
+  { key: 'direction', label: 'Direction (Long/Short or Buy/Sell)', required: true, aliases: ['direction', 'type', 'side', 'action', 'arah'] },
+  { key: 'entry', label: 'Entry price', required: true, aliases: ['entry', 'entryprice', 'openprice', 'price', 'hargaentry'] },
+  { key: 'exit', label: 'Exit price', required: true, aliases: ['exit', 'exitprice', 'closeprice', 'hargaexit'] },
+  { key: 'quantity', label: 'Quantity (lots / units)', required: true, aliases: ['quantity', 'qty', 'lots', 'lot', 'volume', 'size', 'jumlah'] },
   { key: 'stopLoss', label: 'Stop Loss', aliases: ['stoploss', 'sl'] },
   { key: 'takeProfit', label: 'Take Profit', aliases: ['takeprofit', 'tp'] },
-  { key: 'fees', label: 'Fees / komisi', aliases: ['fees', 'fee', 'commission', 'komisi'] },
-  { key: 'netPnl', label: 'Net P&L (sudah dikurangi fees)', aliases: ['netpl', 'netpnl', 'netprofit'] },
+  { key: 'fees', label: 'Fees / commission', aliases: ['fees', 'fee', 'commission', 'komisi'] },
+  { key: 'netPnl', label: 'Net P&L (fees already deducted)', aliases: ['netpl', 'netpnl', 'netprofit'] },
   { key: 'strategy', label: 'Strategy', aliases: ['strategy', 'setup', 'strategi'] },
   { key: 'tags', label: 'Tags', aliases: ['tags', 'tag', 'label'] },
   { key: 'mistakes', label: 'Mistakes', aliases: ['mistakes', 'mistake', 'kesalahan'] },
@@ -23,12 +23,12 @@ export const importFields = [
 
 export const templateCsv = [
   'Date,Exit Date,Symbol,Direction,Entry,Exit,Stop Loss,Take Profit,Quantity,Fees,Net P&L,Strategy,Tags,Notes',
-  '2026-12-01 09:30,2026-12-01 11:00,XAUUSD,Long,2650.50,2658.00,2645.00,2665.00,0.1,3.50,71.50,Breakout,Gold,Contoh transaksi',
+  '2026-12-01 09:30,2026-12-01 11:00,XAUUSD,Long,2650.50,2658.00,2645.00,2665.00,0.1,3.50,71.50,Breakout,Gold,Sample trade',
 ].join('\r\n');
 
 const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// Menebak kolom file untuk tiap field. Satu kolom hanya dipakai sekali.
+// Guesses the file column for each field. A column is only used once.
 export function autoMapColumns(headers) {
   const names = headers.map(normalize);
   const used = new Set();
@@ -59,7 +59,7 @@ export function parseNumber(text, decimalComma = false) {
   return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : NaN;
 }
 
-// Format yang dikenali: 2026-12-04 12:51, 2026.12.04 12:51:30, 04/12/2026 12:51 (hari/bulan/tahun), dan ISO dengan zona waktu.
+// Recognized formats: 2026-12-04 12:51, 2026.12.04 12:51:30, 04/12/2026 12:51 (day/month/year), and ISO with a time zone.
 export function parseDate(text) {
   const value = String(text ?? '').trim();
   if (!value) return null;
@@ -104,34 +104,34 @@ export function buildTradesFromRows(rows, mapping, existingTrades, { decimalComm
   let estimated = 0;
 
   rows.forEach((row, index) => {
-    // Tanda petik di depan rumus (hasil export) dibuang kembali
+    // The apostrophe in front of formulas (added by exports) is removed again
     const get = (key) => (mapping[key] >= 0 ? (row[mapping[key]] ?? '').trim().replace(/^'(?=[=+\-@])/, '') : '');
     const number = (key) => parseNumber(get(key), decimalComma);
     const problems = [];
 
     const date = parseDate(get('date'));
-    if (!date) problems.push(`Tanggal entry "${get('date')}" tidak valid`);
+    if (!date) problems.push(`Entry date "${get('date')}" is not valid`);
     const exitDate = get('exitDate') ? parseDate(get('exitDate')) : date;
-    if (!exitDate) problems.push(`Tanggal exit "${get('exitDate')}" tidak valid`);
-    if (date && exitDate && exitDate < date) problems.push('Tanggal exit sebelum tanggal entry');
+    if (!exitDate) problems.push(`Exit date "${get('exitDate')}" is not valid`);
+    if (date && exitDate && exitDate < date) problems.push('Exit date is before the entry date');
 
     const symbol = get('symbol').toUpperCase().replace(/[^A-Z]/g, '');
-    if (!contractSizes[symbol]) problems.push(`Symbol "${get('symbol')}" belum didukung`);
+    if (!contractSizes[symbol]) problems.push(`Symbol "${get('symbol')}" is not supported yet`);
 
     const direction = parseDirection(get('direction'));
-    if (!direction) problems.push(`Direction "${get('direction')}" tidak dikenal`);
+    if (!direction) problems.push(`Direction "${get('direction')}" is not recognized`);
 
     const required = {};
-    [['entry', 'Harga entry'], ['exit', 'Harga exit'], ['quantity', 'Quantity']].forEach(([key, label]) => {
+    [['entry', 'Entry price'], ['exit', 'Exit price'], ['quantity', 'Quantity']].forEach(([key, label]) => {
       required[key] = number(key);
-      if (!(required[key] > 0)) problems.push(`${label} "${get(key)}" harus angka lebih dari 0`);
+      if (!(required[key] > 0)) problems.push(`${label} "${get(key)}" must be a number greater than 0`);
     });
 
-    // Kosong atau 0 dianggap tidak diisi (MetaTrader menulis 0.00 jika tidak ada SL/TP)
+    // Empty or 0 counts as not filled in (MetaTrader writes 0.00 when there is no SL/TP)
     const optionalPrice = (key, label) => {
       if (!get(key)) return null;
       const value = number(key);
-      if (Number.isNaN(value) || value < 0) problems.push(`${label} "${get(key)}" tidak valid`);
+      if (Number.isNaN(value) || value < 0) problems.push(`${label} "${get(key)}" is not valid`);
       return value > 0 ? value : null;
     };
     const stopLoss = optionalPrice('stopLoss', 'Stop Loss');
@@ -140,14 +140,14 @@ export function buildTradesFromRows(rows, mapping, existingTrades, { decimalComm
     let fees = 0;
     if (get('fees')) {
       fees = number('fees');
-      if (Number.isNaN(fees)) problems.push(`Fees "${get('fees')}" tidak valid`);
-      fees = Math.abs(fees); // komisi di broker sering bernilai negatif
+      if (Number.isNaN(fees)) problems.push(`Fees "${get('fees')}" is not valid`);
+      fees = Math.abs(fees); // brokers often report commissions as negative numbers
     }
 
     let fileNet = null;
     if (get('netPnl')) {
       fileNet = number('netPnl');
-      if (Number.isNaN(fileNet)) problems.push(`Net P&L "${get('netPnl')}" tidak valid`);
+      if (Number.isNaN(fileNet)) problems.push(`Net P&L "${get('netPnl')}" is not valid`);
     }
 
     if (problems.length === 0) {
@@ -156,8 +156,8 @@ export function buildTradesFromRows(rows, mapping, existingTrades, { decimalComm
       const decimals = entry < 10 ? 5 : 2;
       const round = (value) => Number(value.toFixed(decimals));
 
-      if (stopLoss !== null && (entry - stopLoss) * side <= 0) problems.push('Stop Loss tidak sesuai arah transaksi');
-      if (takeProfit !== null && (takeProfit - entry) * side <= 0) problems.push('Take Profit tidak sesuai arah transaksi');
+      if (stopLoss !== null && (entry - stopLoss) * side <= 0) problems.push('Stop Loss does not match the trade direction');
+      if (takeProfit !== null && (takeProfit - entry) * side <= 0) problems.push('Take Profit does not match the trade direction');
 
       if (problems.length === 0) {
         const isEstimated = stopLoss === null || takeProfit === null;
@@ -179,7 +179,7 @@ export function buildTradesFromRows(rows, mapping, existingTrades, { decimalComm
 
         const tags = new Set(get('tags').split(/[;,|]/).map((tag) => tag.trim()).filter(Boolean));
         tags.add('Imported');
-        if (isEstimated) tags.add('SL/TP estimasi');
+        if (isEstimated) tags.add('SL/TP estimated');
 
         valid.push({
           date: date.toISOString(),

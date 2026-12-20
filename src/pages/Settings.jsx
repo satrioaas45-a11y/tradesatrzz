@@ -9,7 +9,7 @@ import { clearAllData, createBackup, restoreBackup, storageUsage } from '@/servi
 
 const currencies = ['USD', 'EUR', 'GBP', 'SGD', 'JPY', 'IDR'];
 const timezones = [
-  { value: 'auto', label: 'Otomatis (ikut browser)' },
+  { value: 'auto', label: 'Automatic (follow browser)' },
   { value: 'Asia/Jakarta', label: 'Jakarta (WIB)' },
   { value: 'Asia/Singapore', label: 'Singapore' },
   { value: 'Europe/London', label: 'London' },
@@ -54,33 +54,33 @@ export default function Settings() {
     link.download = `tradescope-backup-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    setNotice({ type: 'ok', text: 'Backup diunduh.' });
+    setNotice({ type: 'ok', text: 'Backup downloaded.' });
   };
 
   const importBackup = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!window.confirm('Memulihkan backup akan menimpa data saat ini. Lanjutkan?')) return;
+    if (!window.confirm('Restoring a backup will overwrite your current data. Continue?')) return;
 
     const result = restoreBackup(await file.text());
     if (!result.ok) {
       setNotice({ type: 'error', text: result.error });
       return;
     }
-    window.alert('Backup berhasil dipulihkan. Halaman akan dimuat ulang.');
+    window.alert('Backup restored successfully. The page will reload.');
     window.location.reload();
   };
 
   const wipeTrades = () => {
-    if (!window.confirm('Hapus SEMUA transaksi? Ini tidak bisa dibatalkan. Sebaiknya Export backup dulu.')) return;
+    if (!window.confirm('Delete ALL trades? This cannot be undone. Export a backup first.')) return;
     clearTrades();
     setUsage(storageUsage());
-    setNotice({ type: 'ok', text: 'Semua transaksi dihapus.' });
+    setNotice({ type: 'ok', text: 'All trades deleted.' });
   };
 
   const wipeAll = () => {
-    if (!window.confirm('Hapus SEMUA data (transaksi, jurnal, strategi, playbook, goals, pengaturan)? Ini tidak bisa dibatalkan.'))
+    if (!window.confirm('Delete ALL data (trades, journal, strategies, playbook, goals, settings)? This cannot be undone.'))
       return;
     clearAllData();
     window.location.reload();
@@ -101,26 +101,26 @@ export default function Settings() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Section title="Profil" description="Nama, gaya trading, dan market utama.">
+        <Section title="Profile" description="Name, trading style, and primary market.">
           <Button asChild variant="outline" size="sm">
-            <Link to="/profile">Buka halaman Profile</Link>
+            <Link to="/profile">Open Profile page</Link>
           </Button>
         </Section>
 
-        <Section title="Tampilan" description="Pilihan tema tersimpan di browser ini.">
+        <Section title="Appearance" description="Your theme choice is saved in this browser.">
           <div className="flex gap-2">
             <Button variant={theme === 'dark' ? 'default' : 'outline'} size="sm" onClick={() => setTheme('dark')}>
-              <Moon /> Gelap
+              <Moon /> Dark
             </Button>
             <Button variant={theme === 'light' ? 'default' : 'outline'} size="sm" onClick={() => setTheme('light')}>
-              <Sun /> Terang
+              <Sun /> Light
             </Button>
           </div>
         </Section>
 
         <Section
-          title="Mata uang"
-          description="Hanya mengubah simbol tampilan. Angka tidak dikonversi karena belum ada data kurs."
+          title="Currency"
+          description="Only changes the displayed symbol. Amounts are not converted because there is no exchange rate data yet."
         >
           <select className={fieldClass} value={currency} onChange={(event) => setCurrency(event.target.value)}>
             {currencies.map((code) => (
@@ -132,8 +132,8 @@ export default function Settings() {
         </Section>
 
         <Section
-          title="Zona waktu"
-          description="Saat ini hanya memengaruhi Live Chart. Halaman lain memakai zona waktu browser."
+          title="Time zone"
+          description="Currently only affects the Live Chart. Other pages use your browser time zone."
         >
           <select className={fieldClass} value={timezone} onChange={(event) => setTimezone(event.target.value)}>
             {timezones.map((zone) => (
@@ -144,9 +144,9 @@ export default function Settings() {
           </select>
         </Section>
 
-        <Section title="Preferensi trading" description="Dipakai sebagai nilai awal di form Tambah Transaksi.">
+        <Section title="Trading preferences" description="Used as the default value in the Add Trade form.">
           <label className="block space-y-1 text-xs text-muted-foreground">
-            Symbol default
+            Default symbol
             <select
               className={fieldClass}
               value={preferences.defaultSymbol}
@@ -162,8 +162,8 @@ export default function Settings() {
         </Section>
 
         <Section
-          title="Manajemen data"
-          description={`Penyimpanan terpakai: ${(usage / 1024).toFixed(0)} KB dari sekitar 5.000 KB. Screenshot paling banyak memakai ruang.`}
+          title="Data management"
+          description={`Storage used: ${(usage / 1024).toFixed(0)} KB of about 5,000 KB. Screenshots take up the most space.`}
         >
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={exportBackup}>
@@ -174,15 +174,15 @@ export default function Settings() {
             </Button>
             <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={importBackup} />
             <Button variant="outline" size="sm" className="text-loss" onClick={wipeTrades}>
-              <Trash2 /> Hapus semua transaksi
+              <Trash2 /> Delete all trades
             </Button>
             <Button variant="outline" size="sm" className="text-loss" onClick={wipeAll}>
-              <Trash2 /> Hapus semua data
+              <Trash2 /> Delete all data
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            "Hapus semua transaksi" hanya mengosongkan transaksi. "Hapus semua data" mengosongkan semuanya (jurnal,
-            playbook, goals, dan pengaturan juga), lalu aplikasi dimuat ulang dari nol.
+            "Delete all trades" only clears your trades. "Delete all data" clears everything (journal, playbook, goals,
+            and settings too), then the app reloads from scratch.
           </p>
         </Section>
       </div>

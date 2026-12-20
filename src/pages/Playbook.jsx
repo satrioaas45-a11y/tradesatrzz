@@ -25,7 +25,7 @@ export default function Playbook() {
   const addSetup = usePlaybookStore((state) => state.addSetup);
   const updateSetup = usePlaybookStore((state) => state.updateSetup);
   const deleteSetup = usePlaybookStore((state) => state.deleteSetup);
-  // null = tertutup, {} = tambah baru, berisi setup = edit
+  // null = closed, {} = add new, contains a setup = edit
   const [editing, setEditing] = useState(null);
 
   const saveSetup = (values) => {
@@ -35,7 +35,7 @@ export default function Playbook() {
   };
 
   const removeSetup = (setup) => {
-    if (window.confirm(`Hapus setup "${setup.name}"?`)) deleteSetup(setup.id);
+    if (window.confirm(`Delete setup "${setup.name}"?`)) deleteSetup(setup.id);
   };
 
   return (
@@ -43,13 +43,13 @@ export default function Playbook() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Playbook</h1>
         <Button onClick={() => setEditing({})}>
-          <Plus /> Tambah Setup
+          <Plus /> Add Setup
         </Button>
       </div>
 
       {setups.length === 0 ? (
         <Card>
-          <CardContent className="text-sm text-muted-foreground">Belum ada setup. Klik Tambah Setup untuk mulai.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">No setups yet. Click Add Setup to get started.</CardContent>
         </Card>
       ) : (
         <div className="space-y-5">
@@ -59,29 +59,29 @@ export default function Playbook() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-semibold">{setup.name}</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">{setup.description || 'Belum ada deskripsi.'}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{setup.description || 'No description yet.'}</p>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <Button variant="ghost" size="icon" aria-label={`Edit ${setup.name}`} onClick={() => setEditing(setup)}>
                       <Pencil />
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label={`Hapus ${setup.name}`} onClick={() => removeSetup(setup)}>
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${setup.name}`} onClick={() => removeSetup(setup)}>
                       <Trash2 className="text-loss" />
                     </Button>
                   </div>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-3">
-                  <Section title="Kondisi Entry"><Text value={setup.entryConditions} /></Section>
-                  <Section title="Kondisi Exit"><Text value={setup.exitConditions} /></Section>
+                  <Section title="Entry Conditions"><Text value={setup.entryConditions} /></Section>
+                  <Section title="Exit Conditions"><Text value={setup.exitConditions} /></Section>
                   <Section title="Risk Management"><Text value={setup.riskManagement} /></Section>
                 </div>
 
-                <Section title="Checklist Sebelum Entry">
+                <Section title="Pre-Entry Checklist">
                   <EntryChecklist items={setup.checklist} />
                 </Section>
 
-                <Section title="Contoh Screenshot">
+                <Section title="Example Screenshots">
                   <ScreenshotGallery images={setup.screenshots ?? []} onChange={(screenshots) => updateSetup(setup.id, { screenshots })} />
                 </Section>
               </CardContent>
@@ -93,8 +93,8 @@ export default function Playbook() {
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? 'Edit Setup' : 'Tambah Setup'}</DialogTitle>
-            <DialogDescription>Tulis aturan yang jelas, supaya bisa dicek ulang sebelum entry.</DialogDescription>
+            <DialogTitle>{editing?.id ? 'Edit Setup' : 'Add Setup'}</DialogTitle>
+            <DialogDescription>Write clear rules so you can double-check them before entering a trade.</DialogDescription>
           </DialogHeader>
           {editing && (
             <PlaybookForm setup={editing.id ? editing : null} onSubmit={saveSetup} onCancel={() => setEditing(null)} />

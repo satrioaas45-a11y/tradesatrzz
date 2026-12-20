@@ -27,7 +27,7 @@ export default function Trades() {
   const [sort, setSort] = useState({ key: 'date', ascending: false });
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState('');
-  // null = tertutup, {} = tambah baru, berisi trade = edit
+  // null = closed, {} = add new, contains a trade = edit
   const [editing, setEditing] = useState(null);
 
   const change = (setter) => (value) => {
@@ -58,27 +58,27 @@ export default function Trades() {
   };
 
   const saveTrade = (values) => {
-    const dateText = values.date ? format(new Date(values.date), 'dd MMM yyyy') : '';
+    const dateText = values.date ? format(new Date(values.date), 'MMM dd, yyyy') : '';
     if (editing.id) {
       updateTrade(editing.id, values);
-      setNotice(`${editing.id} diperbarui.`);
+      setNotice(`${editing.id} updated.`);
     } else {
       addTrade(values);
-      // Bersihkan filter supaya transaksi baru tidak tersembunyi
+      // Clear the filters so the new trade is not hidden
       setSearch('');
       setSymbol('all');
       setResult('all');
       setDateFilter('all');
       setPage(1);
-      setNotice(`Transaksi tanggal ${dateText} tersimpan. Tabel diurutkan dari tanggal terbaru, jadi transaksi lama ada di halaman berikutnya.`);
+      setNotice(`Trade for ${dateText} saved. The table is sorted by newest date, so older trades are on the next pages.`);
     }
     setEditing(null);
   };
 
   const removeTrade = (trade) => {
-    if (window.confirm(`Hapus transaksi ${trade.id}?`)) {
+    if (window.confirm(`Delete trade ${trade.id}?`)) {
       deleteTrade(trade.id);
-      setNotice(`${trade.id} dihapus.`);
+      setNotice(`${trade.id} deleted.`);
     }
   };
 
@@ -87,14 +87,14 @@ export default function Trades() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Trades</h1>
         <Button onClick={() => { setNotice(''); setEditing({}); }}>
-          <Plus /> Tambah Transaksi
+          <Plus /> Add Trade
         </Button>
       </div>
 
       {notice && (
         <p className="mb-5 flex items-start justify-between gap-3 rounded-lg border border-profit/30 bg-profit/10 px-3 py-2 text-sm text-profit">
           <span>{notice}</span>
-          <button type="button" onClick={() => setNotice('')} aria-label="Tutup pesan" className="cursor-pointer">✕</button>
+          <button type="button" onClick={() => setNotice('')} aria-label="Dismiss message" className="cursor-pointer">✕</button>
         </p>
       )}
 
@@ -104,18 +104,18 @@ export default function Trades() {
         <input
           value={search}
           onChange={(event) => change(setSearch)(event.target.value)}
-          placeholder="Cari simbol, strategi, ID..."
-          aria-label="Cari transaksi"
+          placeholder="Search symbol, strategy, ID..."
+          aria-label="Search trades"
           className={`${field} min-w-56 flex-1`}
         />
-        <select value={symbol} onChange={(event) => change(setSymbol)(event.target.value)} aria-label="Filter simbol" className={field}>
-          <option value="all">Semua simbol</option>
+        <select value={symbol} onChange={(event) => change(setSymbol)(event.target.value)} aria-label="Filter by symbol" className={field}>
+          <option value="all">All symbols</option>
           {symbols.map((item) => (
             <option key={item}>{item}</option>
           ))}
         </select>
-        <select value={result} onChange={(event) => change(setResult)(event.target.value)} aria-label="Filter hasil" className={field}>
-          <option value="all">Semua hasil</option>
+        <select value={result} onChange={(event) => change(setResult)(event.target.value)} aria-label="Filter by result" className={field}>
+          <option value="all">All results</option>
           <option>Win</option>
           <option>Loss</option>
           <option>Break-even</option>
@@ -127,18 +127,18 @@ export default function Trades() {
           {visible.length ? (
             <TradeTable trades={visible} sort={sort} onSort={handleSort} onEdit={setEditing} onDelete={removeTrade} />
           ) : (
-            <p className="text-sm text-muted-foreground">Tidak ada transaksi yang cocok.</p>
+            <p className="text-sm text-muted-foreground">No matching trades.</p>
           )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              {filtered.length} transaksi · Halaman {currentPage} dari {totalPages}
+              {filtered.length} {filtered.length === 1 ? 'trade' : 'trades'} · Page {currentPage} of {totalPages}
             </p>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
-                Sebelumnya
+                Previous
               </Button>
               <Button variant="outline" size="sm" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>
-                Berikutnya
+                Next
               </Button>
             </div>
           </div>
@@ -148,8 +148,8 @@ export default function Trades() {
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? `Edit ${editing.id}` : 'Tambah Transaksi'}</DialogTitle>
-            <DialogDescription>Cukup isi hasil profit atau loss. Tanggal bisa diisi kapan saja, termasuk hari-hari kemarin.</DialogDescription>
+            <DialogTitle>{editing?.id ? `Edit ${editing.id}` : 'Add Trade'}</DialogTitle>
+            <DialogDescription>Just enter your profit or loss. You can set any date, including past days.</DialogDescription>
           </DialogHeader>
           {editing && (
             <TradeForm trade={editing.id ? editing : null} onSubmit={saveTrade} onCancel={() => setEditing(null)} />

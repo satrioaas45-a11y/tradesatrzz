@@ -16,7 +16,7 @@ export default function Strategies() {
   const deleteStrategy = useStrategyStore((state) => state.deleteStrategy);
   const trades = useTradeStore((state) => state.trades);
   const updateTrade = useTradeStore((state) => state.updateTrade);
-  // null = tertutup, {} = tambah baru, berisi strategi = edit
+  // null = closed, {} = add new, contains a strategy = edit
   const [editing, setEditing] = useState(null);
 
   const saveStrategy = (values) => {
@@ -32,8 +32,8 @@ export default function Strategies() {
   };
 
   const removeStrategy = (strategy, count) => {
-    const warning = count ? `\n${count} transaksi yang memakai strategi ini tidak ikut terhapus.` : '';
-    if (window.confirm(`Hapus strategi "${strategy.name}"?${warning}`)) deleteStrategy(strategy.id);
+    const warning = count ? `\n${count} ${count === 1 ? 'trade' : 'trades'} using this strategy will not be deleted.` : '';
+    if (window.confirm(`Delete strategy "${strategy.name}"?${warning}`)) deleteStrategy(strategy.id);
   };
 
   const existingNames = strategies.filter((item) => item.id !== editing?.id).map((item) => item.name);
@@ -43,20 +43,20 @@ export default function Strategies() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Strategies</h1>
         <Button onClick={() => setEditing({})}>
-          <Plus /> Tambah Strategi
+          <Plus /> Add Strategy
         </Button>
       </div>
 
       {strategies.length === 0 ? (
         <Card>
-          <CardContent className="text-sm text-muted-foreground">Belum ada strategi. Klik Tambah Strategi untuk mulai.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">No strategies yet. Click Add Strategy to get started.</CardContent>
         </Card>
       ) : (
         <div className="grid gap-5 xl:grid-cols-2">
           {strategies.map((strategy) => {
             const stats = calculateStats(trades.filter((trade) => trade.strategy === strategy.name));
             const figures = [
-              { label: 'Transaksi', value: stats.totalTrades },
+              { label: 'Trades', value: stats.totalTrades },
               { label: 'Win Rate', value: formatPercent(stats.winRate) },
               { label: 'Net P&L', value: formatMoney(stats.netPnl), color: stats.netPnl >= 0 ? 'text-profit' : 'text-loss' },
               { label: 'Profit Factor', value: formatRatio(stats.profitFactor) },
@@ -68,13 +68,13 @@ export default function Strategies() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="text-lg font-semibold">{strategy.name}</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">{strategy.description || 'Belum ada deskripsi.'}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{strategy.description || 'No description yet.'}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
                       <Button variant="ghost" size="icon" aria-label={`Edit ${strategy.name}`} onClick={() => setEditing(strategy)}>
                         <Pencil />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Hapus ${strategy.name}`} onClick={() => removeStrategy(strategy, stats.totalTrades)}>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${strategy.name}`} onClick={() => removeStrategy(strategy, stats.totalTrades)}>
                         <Trash2 className="text-loss" />
                       </Button>
                     </div>
@@ -109,8 +109,8 @@ export default function Strategies() {
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? 'Edit Strategi' : 'Tambah Strategi'}</DialogTitle>
-            <DialogDescription>Statistik strategi dihitung otomatis dari transaksi.</DialogDescription>
+            <DialogTitle>{editing?.id ? 'Edit Strategy' : 'Add Strategy'}</DialogTitle>
+            <DialogDescription>Strategy stats are calculated automatically from your trades.</DialogDescription>
           </DialogHeader>
           {editing && (
             <StrategyForm

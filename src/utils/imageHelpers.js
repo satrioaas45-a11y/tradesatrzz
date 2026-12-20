@@ -15,7 +15,7 @@ export function compressImage(file, maxSize = 1280, quality = 0.75) {
 
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Gambar tidak bisa dibaca.'));
+      reject(new Error('The image could not be read.'));
     };
 
     image.src = url;

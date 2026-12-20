@@ -38,8 +38,8 @@ export default function LiveChart() {
       </Card>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        Chart disediakan oleh TradingView dan butuh koneksi internet. Data bisa tertunda dan hanya untuk referensi.
-        Di dalam chart, Anda bisa mengganti symbol lewat kotak pencarian di kiri atas.
+        The chart is provided by TradingView and requires an internet connection. Data may be delayed and is for
+        reference only. Inside the chart, you can change the symbol using the search box at the top left.
       </p>
     </>
   );

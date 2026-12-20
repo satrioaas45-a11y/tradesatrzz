@@ -17,28 +17,28 @@ export function restoreBackup(text) {
   try {
     parsed = JSON.parse(String(text).replace(/^\uFEFF/, ''));
   } catch {
-    return { ok: false, error: 'File bukan JSON yang valid.' };
+    return { ok: false, error: 'The file is not valid JSON.' };
   }
 
   if (!parsed || parsed.app !== 'TradeScope' || typeof parsed.data !== 'object' || parsed.data === null) {
-    return { ok: false, error: 'Ini bukan file backup TradeScope.' };
+    return { ok: false, error: 'This is not a TradeScope backup file.' };
   }
 
   const data = parsed.data;
   const keys = STORAGE_KEYS.filter((key) => data[key] !== undefined && data[key] !== null);
-  if (keys.length === 0) return { ok: false, error: 'Backup ini kosong.' };
+  if (keys.length === 0) return { ok: false, error: 'This backup is empty.' };
 
   for (const key of keys) {
     if (ARRAY_KEYS.includes(key) && !Array.isArray(data[key])) {
-      return { ok: false, error: `Data "${key}" di backup rusak.` };
+      return { ok: false, error: `The "${key}" data in this backup is corrupted.` };
     }
   }
   if (keys.includes('trades')) {
     const broken = data.trades.some((trade) => !trade || typeof trade.id !== 'string' || typeof trade.symbol !== 'string');
-    if (broken) return { ok: false, error: 'Ada transaksi di backup yang rusak.' };
+    if (broken) return { ok: false, error: 'The backup contains a corrupted trade.' };
   }
 
-  // Simpan data lama dulu supaya bisa dikembalikan kalau penyimpanan penuh
+  // Keep the old data first so it can be restored if storage is full
   const previous = {};
   keys.forEach((key) => {
     previous[key] = storageService.get(key);
@@ -50,7 +50,7 @@ export function restoreBackup(text) {
         if (previous[k] === null) storageService.remove(k);
         else storageService.set(k, previous[k]);
       });
-      return { ok: false, error: 'Penyimpanan browser penuh. Data lama dikembalikan.' };
+      return { ok: false, error: 'Browser storage is full. The previous data was restored.' };
     }
   }
 
@@ -61,7 +61,7 @@ export function clearAllData() {
   STORAGE_KEYS.forEach((key) => storageService.remove(key));
 }
 
-// Jumlah karakter yang tersimpan (batas browser sekitar 5 juta karakter)
+// Number of stored characters (the browser limit is about 5 million characters)
 export function storageUsage() {
   let total = 0;
   try {

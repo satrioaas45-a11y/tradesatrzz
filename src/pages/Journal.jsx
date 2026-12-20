@@ -22,7 +22,7 @@ export default function Journal() {
   const addEntry = useJournalStore((state) => state.addEntry);
   const updateEntry = useJournalStore((state) => state.updateEntry);
   const deleteEntry = useJournalStore((state) => state.deleteEntry);
-  // null = tertutup, {} = tambah baru, berisi entry = edit
+  // null = closed, {} = add new, contains an entry = edit
   const [editing, setEditing] = useState(null);
 
   const saveEntry = (values) => {
@@ -32,7 +32,7 @@ export default function Journal() {
   };
 
   const removeEntry = (entry) => {
-    if (window.confirm(`Hapus catatan "${entry.title}"?`)) deleteEntry(entry.id);
+    if (window.confirm(`Delete note "${entry.title}"?`)) deleteEntry(entry.id);
   };
 
   return (
@@ -40,13 +40,13 @@ export default function Journal() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Trading Journal</h1>
         <Button onClick={() => setEditing({})}>
-          <Plus /> Tambah Catatan
+          <Plus /> Add Entry
         </Button>
       </div>
 
       {entries.length === 0 ? (
         <Card>
-          <CardContent className="text-sm text-muted-foreground">Belum ada catatan. Klik Tambah Catatan untuk mulai.</CardContent>
+          <CardContent className="text-sm text-muted-foreground">No entries yet. Click Add Entry to get started.</CardContent>
         </Card>
       ) : (
         <div className="space-y-5">
@@ -57,25 +57,25 @@ export default function Journal() {
                   <div>
                     <h2 className="text-lg font-semibold">{entry.title}</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      <span className="font-mono">{format(new Date(`${entry.date}T00:00`), 'dd MMM yyyy')}</span>
+                      <span className="font-mono">{format(new Date(`${entry.date}T00:00`), 'MMM dd, yyyy')}</span>
                     </p>
                   </div>
                   <div className="flex gap-1">
                     <Button variant="ghost" size="icon" aria-label={`Edit ${entry.title}`} onClick={() => setEditing(entry)}>
                       <Pencil />
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label={`Hapus ${entry.title}`} onClick={() => removeEntry(entry)}>
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${entry.title}`} onClick={() => removeEntry(entry)}>
                       <Trash2 className="text-loss" />
                     </Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-full border px-2.5 py-1">Pasar: {entry.market}</span>
-                  <span className="rounded-full border px-2.5 py-1">Emosi: {entry.emotion}</span>
+                  <span className="rounded-full border px-2.5 py-1">Market: {entry.market}</span>
+                  <span className="rounded-full border px-2.5 py-1">Emotion: {entry.emotion}</span>
                 </div>
-                <Section title="Catatan" text={entry.content} />
-                <Section title="Pelajaran" text={entry.lesson} />
-                <Section title="Evaluasi" text={entry.evaluation} />
+                <Section title="Notes" text={entry.content} />
+                <Section title="Lessons" text={entry.lesson} />
+                <Section title="Review" text={entry.evaluation} />
               </CardContent>
             </Card>
           ))}
@@ -85,8 +85,8 @@ export default function Journal() {
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editing?.id ? 'Edit Catatan' : 'Tambah Catatan'}</DialogTitle>
-            <DialogDescription>Tulis apa yang terjadi, apa yang Anda rasakan, dan apa yang dipelajari.</DialogDescription>
+            <DialogTitle>{editing?.id ? 'Edit Entry' : 'Add Entry'}</DialogTitle>
+            <DialogDescription>Write what happened, how you felt, and what you learned.</DialogDescription>
           </DialogHeader>
           {editing && (
             <JournalForm entry={editing.id ? editing : null} onSubmit={saveEntry} onCancel={() => setEditing(null)} />

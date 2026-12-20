@@ -14,7 +14,7 @@ export default function ScreenshotGallery({ images, onChange }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('File harus berupa gambar.');
+      setError('The file must be an image.');
       return;
     }
 
@@ -31,10 +31,10 @@ export default function ScreenshotGallery({ images, onChange }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {images.map((image, index) => (
           <div key={index} className="relative">
-            <img src={image} alt={`Contoh setup ${index + 1}`} className="h-28 w-full rounded-lg border object-cover" />
+            <img src={image} alt={`Setup example ${index + 1}`} className="h-28 w-full rounded-lg border object-cover" />
             <button
               type="button"
-              aria-label={`Hapus contoh ${index + 1}`}
+              aria-label={`Remove example ${index + 1}`}
               onClick={() => onChange(images.filter((_, position) => position !== index))}
               className="absolute right-1 top-1 flex size-6 cursor-pointer items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-loss"
             >
@@ -48,7 +48,7 @@ export default function ScreenshotGallery({ images, onChange }) {
             className="flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs text-muted-foreground transition-colors hover:bg-secondary"
           >
             <ImagePlus size={20} />
-            Tambah gambar
+            Add image
           </label>
         )}
       </div>

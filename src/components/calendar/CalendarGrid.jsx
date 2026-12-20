@@ -2,12 +2,12 @@ import { format, isSameDay, isSameMonth, isToday } from 'date-fns';
 import { dayKey } from '@/utils/calendarData';
 import { formatMoney, formatPercent } from '@/utils/formatters';
 
-const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-// 7 kolom hari + 1 kolom ringkasan mingguan
+const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+// 7 day columns + 1 weekly summary column
 const gridClass = 'grid grid-cols-[repeat(7,minmax(0,1fr))_8rem] gap-2';
 
-// Membagi hari-hari kalender menjadi baris mingguan beserta totalnya.
-// Hanya hari di bulan yang dibuka yang dihitung.
+// Splits the calendar days into weekly rows with their totals.
+// Only days inside the opened month are counted.
 function getWeeks(days, month, byDay) {
   const weeks = [];
   for (let i = 0; i < days.length; i += 7) {
@@ -35,7 +35,7 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
           {weekdays.map((name) => (
             <span key={name}>{name}</span>
           ))}
-          <span>Ringkasan</span>
+          <span>Summary</span>
         </div>
 
         <div className="space-y-2">
@@ -60,7 +60,7 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
                     type="button"
                     disabled={!inMonth}
                     onClick={() => onSelect(day)}
-                    aria-label={format(day, 'dd MMMM yyyy')}
+                    aria-label={format(day, 'MMMM dd, yyyy')}
                     className={`flex h-24 flex-col rounded-lg border p-2 text-left transition-colors ${tone} ${
                       inMonth ? 'cursor-pointer hover:border-brand/60' : 'cursor-default opacity-25'
                     } ${today ? 'border-brand/60' : ''} ${isSelected ? 'ring-2 ring-brand' : ''}`}
@@ -77,7 +77,8 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
                     )}
                     {showData && (
                       <span className="text-[10px] leading-tight text-muted-foreground">
-                        {data.trades.length} trade · {formatPercent((wins / data.trades.length) * 100)}
+                        {data.trades.length} {data.trades.length === 1 ? 'trade' : 'trades'} ·{' '}
+                        {formatPercent((wins / data.trades.length) * 100)}
                       </span>
                     )}
                   </button>
@@ -85,7 +86,7 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
               })}
 
               <div className="flex h-24 flex-col justify-center rounded-lg border bg-card p-2 text-center">
-                <span className="text-[11px] text-muted-foreground">Minggu {index + 1}</span>
+                <span className="text-[11px] text-muted-foreground">Week {index + 1}</span>
                 <span
                   className={`font-mono text-sm font-semibold ${
                     week.pnl > 0 ? 'text-profit' : week.pnl < 0 ? 'text-loss' : ''
@@ -93,7 +94,9 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
                 >
                   {formatMoney(week.pnl)}
                 </span>
-                <span className="text-[10px] text-muted-foreground">{week.tradingDays} hari</span>
+                <span className="text-[10px] text-muted-foreground">
+                  {week.tradingDays} {week.tradingDays === 1 ? 'day' : 'days'}
+                </span>
               </div>
             </div>
           ))}

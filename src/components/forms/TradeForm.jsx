@@ -25,7 +25,7 @@ export default function TradeForm({ trade, initialDate, onSubmit, onCancel }) {
   const preferences = useSettingsStore((state) => state.preferences);
   const strategyNames = strategies.map((item) => item.name);
 
-  // Transaksi lama (data demo / import) punya harga entry dan exit, jadi P&L-nya tidak diedit di sini
+  // Older trades (imported data) have entry and exit prices, so their P&L is not edited here
   const hasPrices = trade?.entry != null;
 
   const { register, handleSubmit, formState: { errors } } = useForm({
@@ -67,7 +67,7 @@ export default function TradeForm({ trade, initialDate, onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Tanggal" error={errors.date}>
+        <Field label="Date" error={errors.date}>
           <input type="datetime-local" className={control} {...register('date')} />
         </Field>
         {select('symbol', 'Symbol', Object.keys(contractSizes))}
@@ -78,25 +78,25 @@ export default function TradeForm({ trade, initialDate, onSubmit, onCancel }) {
       <Field
         label="Profit / Loss ($) *"
         error={errors.pnl}
-        hint={hasPrices ? 'Transaksi ini dihitung dari harga entry dan exit, jadi P&L tidak bisa diubah di sini.' : undefined}
+        hint={hasPrices ? 'This trade is calculated from its entry and exit prices, so the P&L cannot be changed here.' : undefined}
       >
         <input
           type="text"
           inputMode="decimal"
           readOnly={hasPrices}
-          placeholder="Contoh: 25.50 atau -10"
+          placeholder="Example: 25.50 or -10"
           className={`${control} ${hasPrices ? 'opacity-60' : ''}`}
           {...register('pnl')}
         />
       </Field>
 
-      <Field label="Notes (opsional)">
+      <Field label="Notes (optional)">
         <textarea rows={3} className={control} {...register('notes')} />
       </Field>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>Batal</Button>
-        <Button type="submit">Simpan</Button>
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit">Save</Button>
       </div>
     </form>
   );

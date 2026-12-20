@@ -10,7 +10,7 @@ export default function RecentTrades({ trades }) {
       </CardHeader>
       <CardContent>
         {trades.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Tidak ada transaksi pada periode ini.</p>
+          <p className="text-sm text-muted-foreground">No trades in this period.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-left text-sm">
@@ -25,7 +25,7 @@ export default function RecentTrades({ trades }) {
               <tbody>
                 {trades.slice(0, 8).map((trade) => (
                   <tr key={trade.id} className="border-t transition-colors hover:bg-secondary">
-                    <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'dd MMM yyyy')}</td>
+                    <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'MMM dd, yyyy')}</td>
                     <td className="py-3 pr-4 font-medium">{trade.symbol}</td>
                     <td className={`py-3 pr-4 ${trade.direction === 'Long' ? 'text-profit' : 'text-loss'}`}>
                       ● {trade.direction}

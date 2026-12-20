@@ -23,7 +23,7 @@ export default function Mistakes() {
         <h1 className="mb-5 text-2xl font-semibold">Mistakes</h1>
         <Card>
           <CardContent className="text-sm text-muted-foreground">
-            Belum ada kesalahan yang dicatat. Buka detail transaksi, lalu pilih kesalahan yang terjadi.
+            No mistakes recorded yet. Open a trade's detail page, then select the mistakes that happened.
           </CardContent>
         </Card>
       </>
@@ -31,9 +31,9 @@ export default function Mistakes() {
   }
 
   const summary = [
-    { label: 'Total Kesalahan Tercatat', value: totalMistakes },
-    { label: 'Kesalahan Tersering', value: mostFrequent.count ? mostFrequent.name : '—', small: true },
-    { label: 'Total Kerugian Terkait', value: formatMoney(totalLoss), color: 'text-loss' },
+    { label: 'Total Mistakes Recorded', value: totalMistakes },
+    { label: 'Most Frequent Mistake', value: mostFrequent.count ? mostFrequent.name : '—', small: true },
+    { label: 'Total Related Loss', value: formatMoney(totalLoss), color: 'text-loss' },
   ];
 
   return (
@@ -55,10 +55,10 @@ export default function Mistakes() {
 
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-3">
-          <CardTitle>Grafik Kesalahan</CardTitle>
+          <CardTitle>Mistakes Chart</CardTitle>
           <div className="flex gap-2">
-            <Button size="sm" variant={metric === 'count' ? 'default' : 'outline'} onClick={() => setMetric('count')}>Frekuensi</Button>
-            <Button size="sm" variant={metric === 'loss' ? 'default' : 'outline'} onClick={() => setMetric('loss')}>Kerugian</Button>
+            <Button size="sm" variant={metric === 'count' ? 'default' : 'outline'} onClick={() => setMetric('count')}>Frequency</Button>
+            <Button size="sm" variant={metric === 'loss' ? 'default' : 'outline'} onClick={() => setMetric('loss')}>Loss</Button>
           </div>
         </CardHeader>
         <CardContent className="h-80">
@@ -68,16 +68,16 @@ export default function Mistakes() {
 
       <Card className="mt-5">
         <CardHeader>
-          <CardTitle>Ringkasan per Kategori</CardTitle>
+          <CardTitle>Summary by Category</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">Kategori</th>
-                  <th className="py-2 pr-4 text-right font-medium">Frekuensi</th>
-                  <th className="py-2 text-right font-medium">Total Kerugian</th>
+                  <th className="py-2 pr-4 font-medium">Category</th>
+                  <th className="py-2 pr-4 text-right font-medium">Frequency</th>
+                  <th className="py-2 text-right font-medium">Total Loss</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,18 +97,18 @@ export default function Mistakes() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Klik baris atau batang grafik untuk melihat transaksi terkait.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Click a row or a chart bar to see the related trades.</p>
         </CardContent>
       </Card>
 
       {selectedStat && (
         <Card className="mt-5">
           <CardHeader>
-            <CardTitle>Transaksi dengan kesalahan: {selectedStat.name}</CardTitle>
+            <CardTitle>Trades with this mistake: {selectedStat.name}</CardTitle>
           </CardHeader>
           <CardContent>
             {selectedStat.trades.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada transaksi dengan kesalahan ini.</p>
+              <p className="text-sm text-muted-foreground">No trades with this mistake yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full whitespace-nowrap text-left text-sm">
@@ -124,7 +124,7 @@ export default function Mistakes() {
                   <tbody>
                     {selectedStat.trades.map((trade) => (
                       <tr key={trade.id} className="border-t">
-                        <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'dd MMM yyyy')}</td>
+                        <td className="py-3 pr-4 font-mono">{format(new Date(trade.date), 'MMM dd, yyyy')}</td>
                         <td className="py-3 pr-4 font-medium">
                           <Link to={`/trades/${trade.id}`} className="text-brand underline-offset-4 hover:underline">{trade.symbol}</Link>
                         </td>

@@ -13,7 +13,7 @@ export default function ScreenshotUpload({ label, value, onChange }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('File harus berupa gambar.');
+      setError('The file must be an image.');
       return;
     }
 
@@ -32,7 +32,7 @@ export default function ScreenshotUpload({ label, value, onChange }) {
         <>
           <img src={value} alt={label} className="w-full rounded-lg border" />
           <Button variant="outline" size="sm" onClick={() => onChange(null)}>
-            <Trash2 /> Hapus gambar
+            <Trash2 /> Remove image
           </Button>
         </>
       ) : (
@@ -41,7 +41,7 @@ export default function ScreenshotUpload({ label, value, onChange }) {
           className="flex h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground transition-colors hover:bg-secondary"
         >
           <ImagePlus size={22} />
-          Klik untuk memilih gambar
+          Click to choose an image
         </label>
       )}
       <input id={inputId} type="file" accept="image/*" className="sr-only" onChange={handleFile} />

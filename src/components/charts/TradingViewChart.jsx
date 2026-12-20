@@ -16,8 +16,8 @@ export default function TradingViewChart({ symbol }) {
     const resolvedZone =
       timezone === 'auto' ? Intl.DateTimeFormat().resolvedOptions().timeZone || 'Etc/UTC' : timezone;
 
-    // Ditunda sebentar: kalau komponen langsung dibongkar (mode dev / ganti tema cepat),
-    // script tidak pernah dipasang sehingga tidak error.
+    // Delayed slightly: if the component is torn down right away (dev mode / quick theme switch),
+    // the script is never added, so there is no error.
     const timer = setTimeout(() => {
       const widget = document.createElement('div');
       widget.className = 'tradingview-widget-container__widget';
@@ -34,7 +34,7 @@ export default function TradingViewChart({ symbol }) {
         timezone: resolvedZone,
         theme,
         style: '1',
-        locale: 'id',
+        locale: 'en',
         backgroundColor: theme === 'dark' ? '#0B101D' : '#FFFFFF',
         hide_side_toolbar: false,
         allow_symbol_change: true,

@@ -11,7 +11,7 @@ import { useTradeStore } from '@/store/tradeStore';
 import { dayKey, getCalendarDays, getMonthSummary, groupTradesByDay } from '@/utils/calendarData';
 import { formatMoney, formatPercent } from '@/utils/formatters';
 
-// Tanggal yang dipilih + jam sekarang, supaya form langsung terisi
+// Selected date + current time, so the form is pre-filled
 const withCurrentTime = (day) => {
   const now = new Date();
   const result = new Date(day);
@@ -34,7 +34,7 @@ export default function Calendar() {
   const calendarDays = getCalendarDays(month);
   const tradingDays = calendarDays.filter((day) => isSameMonth(day, month) && byDay[dayKey(day)]).length;
 
-  // Panel tanggal terbuka lalu layar bergeser ke sana
+  // When a day panel opens, scroll down to it
   useEffect(() => {
     if (selected) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [selected]);
@@ -50,8 +50,8 @@ export default function Calendar() {
   };
 
   const summary = [
-    { label: 'Total P&L Bulan Ini', value: formatMoney(stats.netPnl), color: stats.netPnl >= 0 ? 'text-profit' : 'text-loss' },
-    { label: 'Total Transaksi', value: stats.totalTrades },
+    { label: "This Month's P&L", value: formatMoney(stats.netPnl), color: stats.netPnl >= 0 ? 'text-profit' : 'text-loss' },
+    { label: 'Total Trades', value: stats.totalTrades },
     { label: 'Win Rate', value: formatPercent(stats.winRate) },
   ];
 
@@ -61,22 +61,22 @@ export default function Calendar() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">Calendar</h1>
           <span className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">
-            Statistik bulan ini:{' '}
+            This month:{' '}
             <span className={`font-mono font-semibold ${stats.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>
               {formatMoney(stats.netPnl)}
             </span>{' '}
-            · {tradingDays} hari
+            · {tradingDays} {tradingDays === 1 ? 'day' : 'days'}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" aria-label="Bulan sebelumnya" onClick={() => changeMonth(subMonths(month, 1))}>
+          <Button variant="outline" size="icon" aria-label="Previous month" onClick={() => changeMonth(subMonths(month, 1))}>
             <ChevronLeft />
           </Button>
           <span className="min-w-36 text-center text-sm font-semibold">{format(month, 'MMMM yyyy')}</span>
-          <Button variant="outline" size="icon" aria-label="Bulan berikutnya" onClick={() => changeMonth(addMonths(month, 1))}>
+          <Button variant="outline" size="icon" aria-label="Next month" onClick={() => changeMonth(addMonths(month, 1))}>
             <ChevronRight />
           </Button>
-          <Button variant="outline" onClick={() => changeMonth(new Date())}>Hari ini</Button>
+          <Button variant="outline" onClick={() => changeMonth(new Date())}>Today</Button>
         </div>
       </div>
 
@@ -101,9 +101,9 @@ export default function Calendar() {
         <div ref={panelRef} className="scroll-mt-20">
           <Card className="mt-5">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-              <CardTitle>{format(selected, 'EEEE, dd MMMM yyyy')}</CardTitle>
+              <CardTitle>{format(selected, 'EEEE, MMMM dd, yyyy')}</CardTitle>
               <Button size="sm" onClick={() => setAdding(true)}>
-                <Plus /> Tambah Transaksi
+                <Plus /> Add Trade
               </Button>
             </CardHeader>
             <CardContent>
@@ -112,7 +112,7 @@ export default function Calendar() {
                   <table className="w-full whitespace-nowrap text-left text-sm">
                     <thead className="text-muted-foreground">
                       <tr>
-                        <th className="py-2 pr-4 font-medium">Jam</th>
+                        <th className="py-2 pr-4 font-medium">Time</th>
                         <th className="py-2 pr-4 font-medium">Symbol</th>
                         <th className="py-2 pr-4 font-medium">Direction</th>
                         <th className="py-2 pr-4 font-medium">Strategy</th>
@@ -125,7 +125,7 @@ export default function Calendar() {
                           key={trade.id}
                           tabIndex={0}
                           role="link"
-                          aria-label={`Buka jurnal ${trade.id}`}
+                          aria-label={`Open journal ${trade.id}`}
                           onClick={() => navigate(`/trades/${trade.id}`)}
                           onKeyDown={(event) => {
                             if (event.key === 'Enter' || event.key === ' ') {
@@ -149,7 +149,7 @@ export default function Calendar() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Belum ada transaksi pada tanggal ini. Klik "Tambah Transaksi" untuk mencatatnya.
+                  No trades on this date yet. Click "Add Trade" to log one.
                 </p>
               )}
             </CardContent>
@@ -160,9 +160,9 @@ export default function Calendar() {
       <Dialog open={adding} onOpenChange={(open) => !open && setAdding(false)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Tambah Transaksi</DialogTitle>
+            <DialogTitle>Add Trade</DialogTitle>
             <DialogDescription>
-              {selected ? `Tanggal ${format(selected, 'dd MMMM yyyy')} sudah terisi. ` : ''}Cukup isi hasil profit atau loss.
+              {selected ? `The date ${format(selected, 'MMMM dd, yyyy')} is already filled in. ` : ''}Just enter your profit or loss.
             </DialogDescription>
           </DialogHeader>
           {adding && selected && (

@@ -10,13 +10,13 @@ import { calculateStats } from '@/utils/calculations';
 import { formatMoney } from '@/utils/formatters';
 
 const styles = ['Scalping', 'Day Trading', 'Swing Trading', 'Position Trading'];
-const markets = ['Forex', 'Crypto', 'Gold', 'Indeks', 'Saham'];
+const markets = ['Forex', 'Crypto', 'Gold', 'Indices', 'Stocks'];
 
 const schema = z.object({
-  name: z.string().trim().max(50, 'Maksimal 50 karakter'),
+  name: z.string().trim().max(50, 'Maximum 50 characters'),
   tradingStyle: z.enum(styles),
   primaryMarket: z.enum(markets),
-  bio: z.string().trim().max(200, 'Maksimal 200 karakter'),
+  bio: z.string().trim().max(200, 'Maximum 200 characters'),
 });
 
 const fieldClass = 'h-9 w-full rounded-md border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-brand/50';
@@ -65,7 +65,7 @@ export default function Profile() {
             {profile.bio && <p className="text-sm text-muted-foreground">{profile.bio}</p>}
             <dl className="space-y-2 border-t pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Total transaksi</dt>
+                <dt className="text-muted-foreground">Total trades</dt>
                 <dd className="font-medium">{stats.totalTrades}</dd>
               </div>
               <div className="flex justify-between">
@@ -82,14 +82,14 @@ export default function Profile() {
           <CardContent className="p-5">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <label className="block space-y-1 text-xs text-muted-foreground">
-                Nama
-                <input className={fieldClass} placeholder="Nama kamu" {...register('name')} />
+                Name
+                <input className={fieldClass} placeholder="Your name" {...register('name')} />
                 {errors.name && <span className="text-loss">{errors.name.message}</span>}
               </label>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block space-y-1 text-xs text-muted-foreground">
-                  Gaya trading
+                  Trading style
                   <select className={fieldClass} {...register('tradingStyle')}>
                     {styles.map((item) => (
                       <option key={item} value={item}>
@@ -99,7 +99,7 @@ export default function Profile() {
                   </select>
                 </label>
                 <label className="block space-y-1 text-xs text-muted-foreground">
-                  Market utama
+                  Primary market
                   <select className={fieldClass} {...register('primaryMarket')}>
                     {markets.map((item) => (
                       <option key={item} value={item}>
@@ -111,11 +111,11 @@ export default function Profile() {
               </div>
 
               <label className="block space-y-1 text-xs text-muted-foreground">
-                Bio singkat
+                Short bio
                 <textarea
                   rows={3}
                   className="w-full rounded-md border bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50"
-                  placeholder="Tujuan atau catatan singkat tentang trading kamu"
+                  placeholder="Your goals or a short note about your trading"
                   {...register('bio')}
                 />
                 {errors.bio && <span className="text-loss">{errors.bio.message}</span>}
@@ -123,9 +123,9 @@ export default function Profile() {
 
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={!isDirty}>
-                  Simpan
+                  Save
                 </Button>
-                {saved && <span className="text-sm text-profit">Tersimpan.</span>}
+                {saved && <span className="text-sm text-profit">Saved.</span>}
               </div>
             </form>
           </CardContent>

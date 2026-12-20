@@ -10,7 +10,7 @@ import { useTradeStore } from '@/store/tradeStore';
 import { formatMoney } from '@/utils/formatters';
 
 const textarea = 'w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground';
-const formatDate = (date) => format(new Date(date), 'dd MMM yyyy, HH:mm');
+const formatDate = (date) => format(new Date(date), 'MMM dd, yyyy, HH:mm');
 
 function Info({ label, children, className = '' }) {
   return (
@@ -32,7 +32,7 @@ function TradeDetailContent({ trade }) {
 
   const isLong = trade.direction === 'Long';
   const pnlColor = trade.netPnl >= 0 ? 'text-profit' : 'text-loss';
-  // Transaksi yang dicatat lewat form cepat tidak punya harga entry/exit
+  // Trades logged with the quick form have no entry/exit prices
   const hasPrices = trade.entry != null;
   const hasR = Number.isFinite(trade.rMultiple);
   const reward = hasPrices ? Math.abs(trade.takeProfit - trade.entry) : 0;
@@ -53,7 +53,7 @@ function TradeDetailContent({ trade }) {
     updateTrade(trade.id, { screenshots: { ...screenshots, [kind]: image } });
 
   const removeTrade = () => {
-    if (window.confirm(`Hapus transaksi ${trade.id}?`)) {
+    if (window.confirm(`Delete trade ${trade.id}?`)) {
       deleteTrade(trade.id);
       navigate('/trades');
     }
@@ -64,11 +64,11 @@ function TradeDetailContent({ trade }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Button variant="outline" size="sm" asChild>
           <Link to="/trades">
-            <ArrowLeft /> Kembali
+            <ArrowLeft /> Back
           </Link>
         </Button>
         <Button variant="outline" size="sm" onClick={removeTrade}>
-          <Trash2 className="text-loss" /> Hapus
+          <Trash2 className="text-loss" /> Delete
         </Button>
       </div>
 
@@ -92,7 +92,7 @@ function TradeDetailContent({ trade }) {
           <Info label="Net P&L" className={pnlColor}>{formatMoney(trade.netPnl)}</Info>
           {hasPrices && risk > 0 && <Info label="Risk/Reward">1 : {(reward / risk).toFixed(2)}</Info>}
           {hasR && <Info label="R-Multiple" className={pnlColor}>{trade.rMultiple.toFixed(2)}R</Info>}
-          <Info label={hasPrices ? 'Entry Date' : 'Tanggal'}>{formatDate(trade.date)}</Info>
+          <Info label={hasPrices ? 'Entry Date' : 'Date'}>{formatDate(trade.date)}</Info>
           {hasPrices && <Info label="Exit Date">{formatDate(trade.exitDate)}</Info>}
           <Info label="Strategy">{trade.strategy}</Info>
           <div>
@@ -112,21 +112,21 @@ function TradeDetailContent({ trade }) {
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle>Screenshot Entry</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Entry Screenshot</CardTitle></CardHeader>
           <CardContent>
-            <ScreenshotUpload label="Gambar saat entry" value={screenshots.entry} onChange={saveScreenshot('entry')} />
+            <ScreenshotUpload label="Image at entry" value={screenshots.entry} onChange={saveScreenshot('entry')} />
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Screenshot Exit</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Exit Screenshot</CardTitle></CardHeader>
           <CardContent>
-            <ScreenshotUpload label="Gambar saat exit" value={screenshots.exit} onChange={saveScreenshot('exit')} />
+            <ScreenshotUpload label="Image at exit" value={screenshots.exit} onChange={saveScreenshot('exit')} />
           </CardContent>
         </Card>
       </div>
 
       <Card className="mt-5">
-        <CardHeader><CardTitle>Catatan dan Evaluasi</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Notes and Review</CardTitle></CardHeader>
         <CardContent className="space-y-5">
           <label className="block space-y-1 text-sm text-muted-foreground">
             <span>Trading notes</span>
@@ -134,7 +134,7 @@ function TradeDetailContent({ trade }) {
           </label>
 
           <fieldset>
-            <legend className="mb-2 text-sm text-muted-foreground">Kesalahan yang dilakukan</legend>
+            <legend className="mb-2 text-sm text-muted-foreground">Mistakes made</legend>
             <div className="flex flex-wrap gap-2">
               {mistakeTypes.map((name) => (
                 <Button
@@ -152,19 +152,19 @@ function TradeDetailContent({ trade }) {
           </fieldset>
 
           <label className="block space-y-1 text-sm text-muted-foreground">
-            <span>Evaluasi transaksi</span>
+            <span>Trade review</span>
             <textarea
               rows={4}
               className={textarea}
-              placeholder="Apa yang sudah benar? Apa yang akan diperbaiki?"
+              placeholder="What went right? What will you improve?"
               value={evaluation}
               onChange={(e) => { setEvaluation(e.target.value); setSaved(false); }}
             />
           </label>
 
           <div className="flex items-center gap-3">
-            <Button onClick={saveJournal}>Simpan Catatan</Button>
-            {saved && <span className="text-sm text-profit">Tersimpan ✓</span>}
+            <Button onClick={saveJournal}>Save Notes</Button>
+            {saved && <span className="text-sm text-profit">Saved ✓</span>}
           </div>
         </CardContent>
       </Card>
@@ -179,9 +179,9 @@ export default function TradeDetail() {
   if (!trade) {
     return (
       <>
-        <h1 className="mb-5 text-2xl font-semibold">Transaksi tidak ditemukan</h1>
+        <h1 className="mb-5 text-2xl font-semibold">Trade not found</h1>
         <Button asChild>
-          <Link to="/trades">Kembali ke Trades</Link>
+          <Link to="/trades">Back to Trades</Link>
         </Button>
       </>
     );

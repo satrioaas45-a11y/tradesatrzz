@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 
 const schema = z.object({
-  name: z.string().trim().min(1, 'Nama setup wajib diisi'),
+  name: z.string().trim().min(1, 'Setup name is required'),
   description: z.string(),
   entryConditions: z.string(),
   exitConditions: z.string(),
@@ -46,27 +46,27 @@ export default function PlaybookForm({ setup, onSubmit, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
-      <Field label="Nama setup" error={errors.name}>
+      <Field label="Setup name" error={errors.name}>
         <input className={control} {...register('name')} />
       </Field>
-      <Field label="Deskripsi">
+      <Field label="Description">
         <textarea rows={2} className={control} {...register('description')} />
       </Field>
-      <Field label="Kondisi entry">
+      <Field label="Entry conditions">
         <textarea rows={3} className={control} {...register('entryConditions')} />
       </Field>
-      <Field label="Kondisi exit">
+      <Field label="Exit conditions">
         <textarea rows={3} className={control} {...register('exitConditions')} />
       </Field>
       <Field label="Risk management">
         <textarea rows={3} className={control} {...register('riskManagement')} />
       </Field>
-      <Field label="Checklist sebelum entry (satu item per baris)">
+      <Field label="Pre-entry checklist (one item per line)">
         <textarea rows={4} className={control} {...register('checklist')} />
       </Field>
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel}>Batal</Button>
-        <Button type="submit">Simpan</Button>
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit">Save</Button>
       </div>
     </form>
   );
