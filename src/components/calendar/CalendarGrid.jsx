@@ -6,6 +6,11 @@ const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // 7 day columns + 1 weekly summary column
 const gridClass = 'grid grid-cols-[repeat(7,minmax(0,1fr))_8rem] gap-2';
 
+// Large amounts are shortened: 1150 becomes $1.15K
+function compactMoney(value) {
+  return Math.abs(value) >= 1000 ? `${formatMoney(value / 1000)}K` : formatMoney(value);
+}
+
 // Splits the calendar days into weekly rows with their totals.
 // Only days inside the opened month are counted.
 function getWeeks(days, month, byDay) {
@@ -25,17 +30,19 @@ function getWeeks(days, month, byDay) {
   return weeks;
 }
 
+const headerChip = 'rounded-lg border bg-card py-2 text-center text-xs font-medium text-muted-foreground';
+
 export default function CalendarGrid({ month, days, byDay, selected, onSelect }) {
   const weeks = getWeeks(days, month, byDay);
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[760px]">
-        <div className={`mb-2 text-center text-xs text-muted-foreground ${gridClass}`}>
+    <div className="-m-1 overflow-x-auto p-1">
+      <div className="min-w-[800px]">
+        <div className={`mb-2 ${gridClass}`}>
           {weekdays.map((name) => (
-            <span key={name}>{name}</span>
+            <span key={name} className={headerChip}>{name}</span>
           ))}
-          <span>Summary</span>
+          <span className={headerChip}>Summary</span>
         </div>
 
         <div className="space-y-2">
@@ -45,14 +52,16 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
                 const data = byDay[dayKey(day)];
                 const inMonth = isSameMonth(day, month);
                 const showData = inMonth && data;
+                const isWin = showData && data.pnl >= 0;
                 const tone = !showData
-                  ? ''
-                  : data.pnl >= 0
-                    ? 'border-profit/30 bg-profit/10'
-                    : 'border-loss/30 bg-loss/10';
+                  ? 'bg-card/40'
+                  : isWin
+                    ? 'border-profit/40 bg-profit/15 hover:bg-profit/20'
+                    : 'border-loss/40 bg-loss/15 hover:bg-loss/20';
                 const isSelected = selected && isSameDay(day, selected);
                 const today = inMonth && isToday(day);
                 const wins = showData ? data.trades.filter((trade) => trade.netPnl > 0).length : 0;
+                const count = showData ? data.trades.length : 0;
 
                 return (
                   <button
@@ -61,40 +70,42 @@ export default function CalendarGrid({ month, days, byDay, selected, onSelect })
                     disabled={!inMonth}
                     onClick={() => onSelect(day)}
                     aria-label={format(day, 'MMMM dd, yyyy')}
-                    className={`flex h-24 flex-col rounded-lg border p-2 text-left transition-colors ${tone} ${
+                    className={`flex h-24 flex-col rounded-lg border px-2.5 py-2 text-left outline-none transition-colors focus-visible:ring-1 focus-visible:ring-brand/70 ${tone} ${
                       inMonth ? 'cursor-pointer hover:border-brand/60' : 'cursor-default opacity-25'
-                    } ${today ? 'border-brand/60' : ''} ${isSelected ? 'ring-2 ring-brand' : ''}`}
+                    } ${today ? 'border-brand/70' : ''} ${isSelected ? 'border-brand/80 ring-1 ring-brand/50' : ''}`}
                   >
-                    <span className="text-xs text-muted-foreground">{format(day, 'd')}</span>
+                    <span className="self-end text-[11px] text-muted-foreground">{format(day, 'd')}</span>
                     {showData && (
-                      <span
-                        className={`mt-auto font-mono text-xs font-semibold ${
-                          data.pnl >= 0 ? 'text-profit' : 'text-loss'
-                        }`}
-                      >
-                        {formatMoney(data.pnl)}
-                      </span>
-                    )}
-                    {showData && (
-                      <span className="text-[10px] leading-tight text-muted-foreground">
-                        {data.trades.length} {data.trades.length === 1 ? 'trade' : 'trades'} ·{' '}
-                        {formatPercent((wins / data.trades.length) * 100)}
+                      <span className="flex flex-1 flex-col items-end justify-center pr-1 text-right">
+                        <span
+                          className={`text-[15px] font-bold leading-tight tabular-nums ${
+                            isWin ? 'text-profit' : 'text-loss'
+                          }`}
+                        >
+                          {compactMoney(data.pnl)}
+                        </span>
+                        <span className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
+                          {count} {count === 1 ? 'trade' : 'trades'}
+                        </span>
+                        <span className="text-[10px] leading-tight text-muted-foreground">
+                          {formatPercent((wins / count) * 100)}
+                        </span>
                       </span>
                     )}
                   </button>
                 );
               })}
 
-              <div className="flex h-24 flex-col justify-center rounded-lg border bg-card p-2 text-center">
+              <div className="flex h-24 flex-col items-center justify-center rounded-lg border bg-card p-2 text-center">
                 <span className="text-[11px] text-muted-foreground">Week {index + 1}</span>
                 <span
-                  className={`font-mono text-sm font-semibold ${
+                  className={`mt-0.5 text-[15px] font-bold tabular-nums ${
                     week.pnl > 0 ? 'text-profit' : week.pnl < 0 ? 'text-loss' : ''
                   }`}
                 >
-                  {formatMoney(week.pnl)}
+                  {compactMoney(week.pnl)}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="mt-0.5 text-[10px] text-muted-foreground">
                   {week.tradingDays} {week.tradingDays === 1 ? 'day' : 'days'}
                 </span>
               </div>
