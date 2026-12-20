@@ -182,16 +182,7 @@ html.light .header-dark {
   background-image: radial-gradient(60% 140% at 100% 0%, rgba(14, 127, 166, 0.18), transparent 70%);
 }
 
-@theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Angka yang memakai font-mono ikut tampil dengan Inter */
-  --font-mono: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
 
-/* Lebar angka dibuat sama, supaya kolom angka tetap rata */
-.font-mono {
-  font-variant-numeric: tabular-nums;
-}
 
 body {
   font-family: var(--font-sans);
