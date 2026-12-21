@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTradeStore } from '@/store/tradeStore';
+import { useAuth } from '@/context/AuthContext';
+import { useSyncStatus } from '@/hooks/useSyncStatus';
 import { calculateStats } from '@/utils/calculations';
 import { formatMoney } from '@/utils/formatters';
 
@@ -21,11 +23,21 @@ const schema = z.object({
 
 const fieldClass = 'h-9 w-full rounded-md border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-brand/50';
 
+const SYNC_TEXT = {
+  idle: 'Synced to your account',
+  saving: 'Saving...',
+  saved: 'Saved to cloud',
+  error: 'Save failed, will retry on next change',
+};
+
 export default function Profile() {
   const profile = useSettingsStore((state) => state.profile);
   const updateProfile = useSettingsStore((state) => state.updateProfile);
   const trades = useTradeStore((state) => state.trades);
+  const { profile: account, signOut } = useAuth();
+  const syncStatus = useSyncStatus();
   const [saved, setSaved] = useState(false);
+  const [photoBroken, setPhotoBroken] = useState(false);
 
   const {
     register,
@@ -42,48 +54,86 @@ export default function Profile() {
   };
 
   const stats = calculateStats(trades);
-  const initial = (profile.name || 'T').trim().charAt(0).toUpperCase();
+  const displayName = profile.name || account?.name || 'Trader';
+  const initial = displayName.trim().charAt(0).toUpperCase();
 
   return (
     <>
       <h1 className="mb-5 text-2xl font-semibold">Profile</h1>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardContent className="space-y-4 p-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-lg font-semibold text-white">
-                {initial}
+        <div className="space-y-5 lg:col-span-1">
+          <Card>
+            <CardContent className="space-y-4 p-5">
+              <div className="flex items-center gap-3">
+                {account?.avatar && !photoBroken ? (
+                  <img
+                    src={account.avatar}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={() => setPhotoBroken(true)}
+                    className="h-12 w-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand text-lg font-semibold text-white">
+                    {initial}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{displayName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {profile.tradingStyle} · {profile.primaryMarket}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-semibold">{profile.name || 'Trader'}</p>
-                <p className="text-xs text-muted-foreground">
-                  {profile.tradingStyle} · {profile.primaryMarket}
-                </p>
-              </div>
-            </div>
-            {profile.bio && <p className="text-sm text-muted-foreground">{profile.bio}</p>}
-            <dl className="space-y-2 border-t pt-4 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">Total trades</dt>
-                <dd className="font-medium">{stats.totalTrades}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted-foreground">Net P&L</dt>
-                <dd className={`font-medium ${stats.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>
-                  {formatMoney(stats.netPnl)}
-                </dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
+              {profile.bio && <p className="text-sm text-muted-foreground">{profile.bio}</p>}
+              <dl className="space-y-2 border-t pt-4 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Total trades</dt>
+                  <dd className="font-medium">{stats.totalTrades}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">Net P&L</dt>
+                  <dd className={`font-medium ${stats.netPnl >= 0 ? 'text-profit' : 'text-loss'}`}>
+                    {formatMoney(stats.netPnl)}
+                  </dd>
+                </div>
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-3 p-5">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Account</p>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Signed in with</dt>
+                  <dd className="font-medium">Google</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Email</dt>
+                  <dd className="truncate font-medium">{account?.email}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Cloud sync</dt>
+                  <dd className={`font-medium ${syncStatus === 'error' ? 'text-loss' : 'text-profit'}`}>
+                    {SYNC_TEXT[syncStatus]}
+                  </dd>
+                </div>
+              </dl>
+              <Button variant="outline" className="w-full" onClick={signOut}>
+                Sign out
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
 
         <Card className="lg:col-span-2">
           <CardContent className="p-5">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <label className="block space-y-1 text-xs text-muted-foreground">
                 Name
-                <input className={fieldClass} placeholder="Your name" {...register('name')} />
+                <input className={fieldClass} placeholder={account?.name || 'Your name'} {...register('name')} />
                 {errors.name && <span className="text-loss">{errors.name.message}</span>}
               </label>
 
