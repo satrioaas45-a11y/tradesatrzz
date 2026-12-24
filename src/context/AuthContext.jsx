@@ -5,12 +5,35 @@ import { storageService } from '../services/storageService';
 
 const AuthContext = createContext(null);
 
+// Remembers which accounts were used in this browser (name, email, photo only. Never passwords or tokens)
+const ACCOUNTS_KEY = 'tradesatrzz:accounts';
+const PREFILL_KEY = 'tradesatrzz:prefill';
+
+function readAccounts() {
+  try {
+    const list = JSON.parse(localStorage.getItem(ACCOUNTS_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAccounts(list) {
+  try {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+  } catch {
+    // storage unavailable, the list is simply not remembered
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
   const [recovering, setRecovering] = useState(false);
+  const [accounts, setAccounts] = useState(readAccounts);
+  const [switching, setSwitching] = useState(false);
 
   const userId = session?.user?.id ?? null;
 
@@ -59,6 +82,30 @@ export function AuthProvider({ children }) {
     };
   }, [userId]);
 
+  // Remember the account that is signed in now, so it can be picked later from the menu
+  useEffect(() => {
+    const current = session?.user;
+    if (!current?.email) return;
+    try {
+      sessionStorage.removeItem(PREFILL_KEY); // the pre-filled email is no longer needed
+    } catch {
+      // nothing to clean
+    }
+    const meta = current.user_metadata ?? {};
+    const entry = {
+      id: current.id,
+      email: current.email,
+      name: meta.full_name || meta.name || current.email.split('@')[0],
+      avatar: meta.avatar_url || meta.picture || '',
+      provider: current.app_metadata?.provider === 'google' ? 'google' : 'email',
+    };
+    setAccounts((previous) => {
+      const next = [entry, ...previous.filter((item) => item.id !== entry.id)].slice(0, 5);
+      writeAccounts(next);
+      return next;
+    });
+  }, [session]);
+
   const signInWithGoogle = useCallback(async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -93,6 +140,15 @@ export function AuthProvider({ children }) {
     return { error: '', needsConfirm: !data.session };
   }, []);
 
+  const resendConfirmation = useCallback(async (email) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    return error ? error.message : '';
+  }, []);
+
   const resetPassword = useCallback(async (email) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
     return error ? error.message : '';
@@ -105,12 +161,62 @@ export function AuthProvider({ children }) {
     return '';
   }, []);
 
+  // Sends the last changes to the cloud. Returns false if the user chose to stop.
+  const saveBeforeLeaving = useCallback(async () => {
+    const saved = await storageService.flush();
+    if (saved) return true;
+    return window.confirm(
+      'Some recent changes could not be saved to the cloud yet. If you continue they will be lost. Continue anyway?',
+    );
+  }, []);
+
   const signOut = useCallback(async () => {
-    await storageService.flush(); // make sure the last changes reach the cloud
+    if (!(await saveBeforeLeaving())) return;
     await supabase.auth.signOut();
     storageService.setUser(null);
     storageService.clearLocal(); // the next person on this browser must not see this data
     window.location.reload();
+  }, [saveBeforeLeaving]);
+
+  // Switch to another account without going through the sign out button.
+  // target = a remembered account, or nothing to pick any Google account.
+  const switchAccount = useCallback(
+    async (target) => {
+      if (!(await saveBeforeLeaving())) return;
+      setSwitching(true); // shows a loading screen, so the login page does not flash
+      await supabase.auth.signOut();
+      storageService.setUser(null);
+      storageService.clearLocal();
+
+      if (target?.provider === 'email') {
+        // Passwords are never stored, so the user types it again (the email is filled in)
+        try {
+          sessionStorage.setItem(PREFILL_KEY, target.email);
+        } catch {
+          // ignore, the user can type the email
+        }
+        window.location.reload();
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: target ? { login_hint: target.email } : { prompt: 'select_account' },
+        },
+      });
+      if (error) window.location.reload();
+    },
+    [saveBeforeLeaving],
+  );
+
+  const removeAccount = useCallback((id) => {
+    setAccounts((previous) => {
+      const next = previous.filter((item) => item.id !== id);
+      writeAccounts(next);
+      return next;
+    });
   }, []);
 
   const value = useMemo(() => {
@@ -129,14 +235,19 @@ export function AuthProvider({ children }) {
       syncing,
       syncError,
       recovering,
+      switching,
+      accounts,
+      switchAccount,
+      removeAccount,
       signInWithGoogle,
       signInWithEmail,
       signUpWithEmail,
+      resendConfirmation,
       resetPassword,
       updatePassword,
       signOut,
     };
-  }, [session, loading, syncing, syncError, recovering, signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, updatePassword, signOut]);
+  }, [session, loading, syncing, syncError, recovering, switching, accounts, switchAccount, removeAccount, signInWithGoogle, signInWithEmail, signUpWithEmail, resendConfirmation, resetPassword, updatePassword, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

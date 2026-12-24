@@ -163,7 +163,6 @@ export default function Settings() {
 
         <Section
           title="Data management"
-          description={`Storage used: ${(usage / 1024).toFixed(0)} KB of about 5,000 KB. Screenshots take up the most space.`}
         >
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={exportBackup}>

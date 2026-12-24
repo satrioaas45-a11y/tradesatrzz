@@ -32,8 +32,8 @@ export default function Analytics() {
     { label: 'Average Win', value: formatMoney(stats.averageWin), color: 'text-profit' },
     { label: 'Average Loss', value: formatMoney(stats.averageLoss), color: 'text-loss' },
     { label: 'Max Drawdown', value: stats.maxDrawdown ? formatMoney(-stats.maxDrawdown) : formatMoney(0), color: 'text-loss' },
-    { label: 'Average R-Multiple', value: `${stats.averageR.toFixed(2)}R`, color: stats.averageR >= 0 ? 'text-profit' : 'text-loss' },
     { label: 'Total Net P&L', value: formatMoney(stats.netPnl), color: stats.netPnl >= 0 ? 'text-profit' : 'text-loss' },
+    { label: 'Total Trades', value: String(stats.totalTrades) },
   ];
 
   const periodTabsAction = (

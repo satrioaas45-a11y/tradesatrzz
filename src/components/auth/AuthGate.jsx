@@ -13,8 +13,9 @@ function FullScreenMessage({ title, children }) {
 
 // Shows the login page until the user signs in, then shows the app
 export default function AuthGate({ children }) {
-  const { user, loading, syncing, syncError, recovering, signOut } = useAuth();
+  const { user, loading, syncing, syncError, recovering, switching, signOut } = useAuth();
 
+  if (switching) return <FullScreenMessage title="Switching account..." />;
   if (loading) return <FullScreenMessage title="Loading..." />;
   if (recovering && user) return <ResetPassword />;
   if (!user) return <Login />;
